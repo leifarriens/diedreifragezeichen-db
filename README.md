@@ -128,3 +128,5 @@ Install the agent skills (optional):
 ```bash
 pnpx skills experimental_install
 ```
+
+<p align=center>Made with 🐦 by <a href="https://leifarriens.dev"><b>Leif</b></a></p>

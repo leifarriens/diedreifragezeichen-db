@@ -16,6 +16,6 @@
     "test": "go test ./..."
   },
   "devDependencies": {
-    "@types/k6": "^2.3.1"
+    "@types/k6": "^2.4.1"
   }
 }

@@ -70,7 +70,7 @@ export function FolgenRatingDisplay({
       accessibilityLabel={getAccessibilityLabel(type, folgenTitle, value)}
       accessibilityRole="image"
       accessible
-      className={cn(className) ?? ""}
+      className={cn(className)}
       style={{ maxHeight: height }}
     >
       <View className={container()} style={{ height }}>

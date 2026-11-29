@@ -12,8 +12,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@tailwindcss/postcss": "4.1.12",
-    "postcss": "8.5.31",
+    "@tailwindcss/postcss": "4.3.5",
+    "postcss": "8.5.33",
     "tailwindcss": "catalog:"
   },
   "devDependencies": {
