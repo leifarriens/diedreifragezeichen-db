@@ -115,6 +115,7 @@ export function LoginForm() {
     <div>
       <div className="flex justify-center">
         <OTPField
+          autoFocus
           disabled={isPending}
           length={OTP_LENGTH}
           onValueChange={setOtp}

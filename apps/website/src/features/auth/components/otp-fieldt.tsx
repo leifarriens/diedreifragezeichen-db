@@ -3,7 +3,12 @@ import { useId } from "react";
 
 type OTPFieldProps = OTPFieldPrimitive.Root.Props;
 
-export function OTPField({ length, ...props }: OTPFieldProps) {
+export function OTPField({
+  autoFocus,
+  disabled,
+  length,
+  ...props
+}: OTPFieldProps) {
   const id = useId();
   const descriptionId = `${id}-description`;
 
@@ -20,6 +25,7 @@ export function OTPField({ length, ...props }: OTPFieldProps) {
         aria-describedby={descriptionId}
         autoComplete="one-time-code"
         className="flex w-full justify-center gap-2"
+        disabled={disabled}
         id={id}
         length={length}
         {...props}
@@ -31,6 +37,7 @@ export function OTPField({ length, ...props }: OTPFieldProps) {
                 ? undefined
                 : `Zeichen ${String(index + 1)} von ${length.toString()}`
             }
+            autoFocus={index === 0 ? autoFocus : false}
             className="font-inherit m-0 h-12 w-10 rounded-xl border border-neutral-100 bg-transparent text-center text-base font-normal text-neutral-100"
             data-bwignore="true"
             key={index}
