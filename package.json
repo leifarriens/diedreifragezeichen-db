@@ -17,6 +17,7 @@
     "vercel:build": "bash scripts/vercel-build.sh",
     "check:policies": "pnpm install --lockfile-only --frozen-lockfile --ignore-scripts --offline",
     "install:skills": "pnpx skills experimental_install",
+    "secup": "pnpm audit --fix update",
     "knip": "knip",
     "turbo": "turbo"
   },

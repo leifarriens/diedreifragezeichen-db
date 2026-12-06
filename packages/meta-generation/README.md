@@ -17,7 +17,7 @@ Options:
 uv run scripts/generate_cover_alt_text.py --endpoint http://localhost:8080/folgen --output ./generated/alt-text.json --model gemma4:12b
 ```
 
-`--model` selects the Ollama model and defaults to `gemma4:12b`. `FOLGEN_URL` can be used instead of `--endpoint`. Set `OLLAMA_URL` to override the Ollama server URL. The startup logs the endpoint, model, output path, and skip counts. Console logs use Python's standard logging with timestamps and subtle terminal colors; colors are omitted when output is redirected. Each processed Folge gets a separate elapsed-time line after its alt text, and total runtime is printed at the end.
+`--model` selects the Ollama model and defaults to `gemma4:12b`. Pass `--show-thinking` to stream the model's thinking to stderr when supported by the selected Ollama model; this is off by default. `FOLGEN_URL` can be used instead of `--endpoint`. Set `OLLAMA_URL` to override the Ollama server URL. The startup logs the endpoint, model, output path, and skip counts. Console logs use Python's standard logging with timestamps and subtle terminal colors; colors are omitted when output is redirected. Each processed Folge gets a separate elapsed-time line after its alt text, and total runtime is printed at the end.
 
 ## Folgen tags
 

@@ -1,3 +1,4 @@
+import sys
 import time
 from pathlib import Path
 from typing import cast
@@ -31,12 +32,14 @@ def download_image(image_url: str) -> bytes:
     return image
 
 
-def generate_alt_text(image_url: str, model: str = DEFAULT_MODEL) -> str:
+def generate_alt_text(
+    image_url: str, model: str = DEFAULT_MODEL, show_thinking: bool = False
+) -> str:
     image = download_image(build_image_proxy_url(image_url, 640))
     logger.info("Generating alt text")
-    response = client.chat(
-        model=model,
-        messages=[
+    chat_request = {
+        "model": model,
+        "messages": [
             {
                 "role": "user",
                 "content": (
@@ -53,7 +56,31 @@ def generate_alt_text(image_url: str, model: str = DEFAULT_MODEL) -> str:
                 "images": [image],
             }
         ],
-    )
+    }
+    if show_thinking:
+        response_stream = client.chat(**chat_request, think=True, stream=True)
+        thinking_started = False
+        response_content: list[str] = []
+        try:
+            for chunk in response_stream:
+                thinking = chunk.message.thinking
+                if thinking:
+                    if not thinking_started:
+                        logger.info("Model thinking:")
+                        thinking_started = True
+                    sys.stderr.write(thinking)
+                    sys.stderr.flush()
+
+                content = chunk.message.content
+                if content:
+                    response_content.append(content)
+        finally:
+            if thinking_started:
+                sys.stderr.write("\n")
+                sys.stderr.flush()
+        return "".join(response_content)
+
+    response = client.chat(**chat_request)
     return response["message"]["content"]
 
 
@@ -77,7 +104,10 @@ def load_results(output_path: Path) -> list[dict[str, object]]:
 
 
 def generate_missing_alt_text(
-    endpoint_url: str, output_path: Path, model: str = DEFAULT_MODEL
+    endpoint_url: str,
+    output_path: Path,
+    model: str = DEFAULT_MODEL,
+    show_thinking: bool = False,
 ) -> tuple[int, int, int]:
     folgen = fetch_folgen(endpoint_url)
     results = load_results(output_path)
@@ -145,7 +175,9 @@ def generate_missing_alt_text(
         )
         generation_started_at = time.perf_counter()
         try:
-            alt_text = generate_alt_text(artwork_url, model).strip()
+            alt_text = generate_alt_text(
+                artwork_url, model, show_thinking=show_thinking
+            ).strip()
             if not alt_text:
                 raise ValueError("The model returned empty alt text")
             logger.info("-> %s", alt_text)
@@ -179,12 +211,20 @@ def main() -> int:
         "Generate and incrementally save alt text for Archiv artwork.",
         DEFAULT_OUTPUT_PATH,
     )
+    parser.add_argument(
+        "--show-thinking",
+        action="store_true",
+        help="Stream the model's thinking to stderr during alt-text generation.",
+    )
     args = parser.parse_args()
     log_generation_configuration(args.endpoint, args.model, args.output)
 
     try:
         failed_count, missing_artwork_count, saved_count = generate_missing_alt_text(
-            args.endpoint, args.output, args.model
+            args.endpoint,
+            args.output,
+            args.model,
+            show_thinking=args.show_thinking,
         )
         logger.info(
             "Done. %d alt texts in output; %d entries had no artwork; "
