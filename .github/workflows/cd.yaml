@@ -1,0 +1,71 @@
+name: CD
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: GitHub environment that provides deployment credentials
+        required: true
+        type: string
+
+concurrency:
+  group: cd
+  # Do not let an older CI run replace a newer pending deployment.
+  queue: max
+
+jobs:
+  deploy-archiv:
+    name: Deploy Archiv
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check deployment is current
+        id: current
+        env:
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          main_sha="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ -z "$main_sha" ]]; then
+            echo 'Could not resolve the main branch.' >&2
+            exit 1
+          fi
+          if [[ "$DEPLOY_SHA" == "$main_sha" ]]; then
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Skipping stale deployment.'
+            echo 'deploy=false' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Configure SSH access
+        if: steps.current.outputs.deploy == 'true'
+        env:
+          VPS: ${{ secrets.VPS }}
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          : "${VPS:?Set VPS in the selected GitHub environment (user@host).}"
+          : "${VPS_SSH_PRIVATE_KEY:?Set VPS_SSH_PRIVATE_KEY in the selected GitHub environment.}"
+          : "${VPS_KNOWN_HOSTS:?Set VPS_KNOWN_HOSTS to the trusted SSH host key entry.}"
+          umask 077
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" > "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          printf 'Host *\n  BatchMode yes\n  StrictHostKeyChecking yes\n' > "$HOME/.ssh/config"
+          chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts" "$HOME/.ssh/config"
+          ssh-keygen -y -P '' -f "$HOME/.ssh/id_ed25519" > /dev/null
+
+      - name: Deploy Archiv to VPS
+        if: steps.current.outputs.deploy == 'true'
+        env:
+          VPS: ${{ secrets.VPS }}
+        run: |
+          ARCHIV_SOURCE_REV="$(git rev-parse HEAD:services/archiv)"
+          export ARCHIV_SOURCE_REV
+          bash scripts/deploy-archiv.sh

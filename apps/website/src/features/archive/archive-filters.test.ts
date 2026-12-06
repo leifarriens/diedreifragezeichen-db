@@ -51,14 +51,12 @@ describe("archive filter query parameters", () => {
       ).collections,
     ).toEqual(["serie", "specials"]);
     expect(
-      readArchiveFilters(
-        "?collections=specials&specials=0",
-        CURRENT_YEAR,
-      ).collections,
+      readArchiveFilters("?collections=specials&specials=0", CURRENT_YEAR)
+        .collections,
     ).toEqual(["specials"]);
-    expect(readArchiveFilters("?specials=0", CURRENT_YEAR).collections).toEqual([
-      "serie",
-    ]);
+    expect(readArchiveFilters("?specials=0", CURRENT_YEAR).collections).toEqual(
+      ["serie"],
+    );
     expect(readArchiveFilters("?specials=1", CURRENT_YEAR).collections).toEqual(
       [],
     );
@@ -89,13 +87,7 @@ describe("archive filter query parameters", () => {
         CURRENT_YEAR,
       ),
     ).toBe("collections=serie&collections=specials");
-    expect(
-      writeArchiveFilters(
-        "?specials=0",
-        defaults,
-        CURRENT_YEAR,
-      ),
-    ).toBe("");
+    expect(writeArchiveFilters("?specials=0", defaults, CURRENT_YEAR)).toBe("");
   });
 
   it("reads repeated filter parameters and ignores empty or duplicate values", () => {

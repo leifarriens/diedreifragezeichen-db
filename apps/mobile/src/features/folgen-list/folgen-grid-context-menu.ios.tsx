@@ -79,16 +79,22 @@ export function FolgenGridContextMenu({
         <ContextMenu>
           <ContextMenu.Items>
             <Button
-              label={isBookmarked ? "Lesezeichen entfernen" : "Lesezeichen setzen"}
+              label={
+                isBookmarked ? "Lesezeichen entfernen" : "Lesezeichen setzen"
+              }
               modifiers={[disabled(isAuthPending || isBookmarkLoading)]}
               onPress={handleBookmark}
               systemImage={isBookmarked ? "bookmark.fill" : "bookmark"}
             />
             <Button
-              label={hasListened ? "Als ungehört markieren" : "Als gehört markieren"}
+              label={
+                hasListened ? "Als ungehört markieren" : "Als gehört markieren"
+              }
               modifiers={[disabled(isAuthPending || isListenedLoading)]}
               onPress={handleListened}
-              systemImage={hasListened ? "checkmark.circle.fill" : "checkmark.circle"}
+              systemImage={
+                hasListened ? "checkmark.circle.fill" : "checkmark.circle"
+              }
             />
             <Button
               label={userRating === null ? "Bewerten" : "Bewertung ändern"}

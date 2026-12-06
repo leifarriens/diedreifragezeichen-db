@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { createTRPCContext, fetchRequestHandler, getSession } = vi.hoisted(() => ({
-  createTRPCContext: vi.fn(),
-  fetchRequestHandler: vi.fn(),
-  getSession: vi.fn(),
-}));
+const { createTRPCContext, fetchRequestHandler, getSession } = vi.hoisted(
+  () => ({
+    createTRPCContext: vi.fn(),
+    fetchRequestHandler: vi.fn(),
+    getSession: vi.fn(),
+  }),
+);
 
 vi.mock("@ddfdb/user-api", () => ({ appRouter: {}, createTRPCContext }));
 vi.mock("@trpc/server/adapters/fetch", () => ({ fetchRequestHandler }));
@@ -23,14 +25,14 @@ import { GET } from "./route";
 
 beforeEach(() => {
   vi.clearAllMocks();
-  fetchRequestHandler.mockImplementation(async ({
-    createContext,
-  }: {
-    createContext: () => Promise<unknown>;
-  }) => {
-    await createContext();
-    return new Response("result", { headers: { "Content-Type": "text/plain" } });
-  });
+  fetchRequestHandler.mockImplementation(
+    async ({ createContext }: { createContext: () => Promise<unknown> }) => {
+      await createContext();
+      return new Response("result", {
+        headers: { "Content-Type": "text/plain" },
+      });
+    },
+  );
 });
 
 describe("tRPC session handling", () => {
@@ -55,7 +57,9 @@ describe("tRPC session handling", () => {
   it("handles an unauthenticated request", async () => {
     getSession.mockResolvedValue(null);
 
-    const response = await GET(new Request("https://example.com/api/trpc/user.me"));
+    const response = await GET(
+      new Request("https://example.com/api/trpc/user.me"),
+    );
 
     expect(response.headers.getSetCookie()).toEqual([]);
     expect(createTRPCContext).toHaveBeenCalledWith(
