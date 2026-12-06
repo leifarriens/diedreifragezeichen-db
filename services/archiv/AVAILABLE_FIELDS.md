@@ -18,7 +18,7 @@ This is a field inventory for the upstream SQLite schema downloaded from [`metad
 | `releaseDate`   | `hörspiel.veröffentlichungsdatum`; `null` when missing                                                                                                                                                                                                                   |
 | `totalDuration` | Sum of the chapter track durations. For multipart entries, sum the child-part chapter durations. `null` when no chapter duration is available.                                                                                                                           |
 | `streaming`     | Object keyed by available streaming services (`appleMusic`, `spotify`, `bookbeat`, `amazonMusic`, `youtubeMusic`, `deezer`); each value contains the upstream service `id` and its generated `link` URL. The purchase-only `idAmazon` is intentionally excluded.         |
-| `cover`         | First non-empty URL among `hörspiel.urlCoverDreifragezeichen`, `hörspiel.urlCoverApple` (iTunes), and `hörspiel.urlCoverKosmos`, in that order; `null` when all are missing                                                                                              |
+| `cover`         | First available image URL in this order: `hörspiel.urlCoverDreifragezeichen`, the generated `cover.png` asset when `hörspiel.cover` is positive, `hörspiel.urlCoverApple` (iTunes), then `hörspiel.urlCoverKosmos`; `null` when none are available |
 | `weblink`       | `hörspiel.urlDreifragezeichen`, the official product page URL corresponding to upstream `links.dreifragezeichen`; `null` when missing                                                                                                                                    |
 | `artwork`       | Link to the upstream artwork asset when `hörspiel.artwork` is nonzero. Numbered collections use their formatted number; other collections use the upstream title-derived directory name. `null` when missing.                                                            |
 | `authors`       | Array of names joined from `hörspielBuchautor` and `person`, ordered by person ID. Empty when no author is recorded.                                                                                                                                                     |
@@ -43,7 +43,7 @@ One row per audio play. This is the main source for list and detail fields.
 | `veröffentlichungsdatum`   | DATE        | Yes      | Release date                                                                         |
 | `unvollständig`            | BOOLEAN     | No       | Whether the metadata entry is marked incomplete                                      |
 | `artwork`                  | INTEGER     | No       | Artwork asset/version indicator; constrained to be nonnegative                       |
-| `cover`                    | INTEGER     | No       | Cover asset/version indicator; constrained to be nonnegative                         |
+| `cover`                    | INTEGER     | No       | Cover asset/version indicator; a positive value indicates an available `links.cover` asset; constrained to be nonnegative |
 | `urlCoverApple`            | TEXT        | Yes      | Apple cover image URL                                                                |
 | `urlCoverKosmos`           | TEXT        | Yes      | Kosmos cover image URL                                                               |
 | `urlCoverDreifragezeichen` | TEXT        | Yes      | Official Die drei ??? cover image URL                                                |
@@ -56,7 +56,7 @@ One row per audio play. This is the main source for list and detail fields.
 | `idYouTubeMusic`           | TEXT        | Yes      | YouTube Music identifier                                                             |
 | `idDeezer`                 | TEXT        | Yes      | Deezer identifier                                                                    |
 
-The image URL fields are directly usable as external image links. The selected API exposes the first available URL from `urlCoverDreifragezeichen`, `urlCoverApple`, then `urlCoverKosmos` as `cover`; the artwork asset URL is derived from the collection path and title or number.
+The three `urlCover*` fields are directly usable as image links. The JSON source also exposes `links.cover`, while the SQL dump stores its availability as the integer `hörspiel.cover`; Archiv derives the corresponding `cover.png` URL from the collection path and title or number. The API's `cover` field chooses `urlCoverDreifragezeichen`, generated `cover.png`, `urlCoverApple`, then `urlCoverKosmos`, skipping unavailable values. The separate artwork asset URL is derived similarly.
 
 ## Collections and numbering
 

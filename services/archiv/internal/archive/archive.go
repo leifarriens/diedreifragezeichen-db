@@ -42,11 +42,10 @@ SELECT
   h."idAmazonMusic",
   h."idYouTubeMusic",
   h."idDeezer",
-  COALESCE(
-    NULLIF(h."urlCoverDreifragezeichen", ''),
-    NULLIF(h."urlCoverApple", ''),
-    NULLIF(h."urlCoverKosmos", '')
-  ),
+  h."urlCoverDreifragezeichen",
+  h."cover",
+  h."urlCoverApple",
+  h."urlCoverKosmos",
   h."urlDreifragezeichen",
   h."artwork"
 FROM "alleIDs" AS a
@@ -90,7 +89,10 @@ func loadFolgen(db *sql.DB) ([]Folge, error) {
 			amazonMusicID    sql.NullString
 			youtubeMusicID   sql.NullString
 			deezerID         sql.NullString
-			cover            sql.NullString
+			urlCoverDrei     sql.NullString
+			coverIndicator   int
+			urlCoverApple    sql.NullString
+			urlCoverKosmos   sql.NullString
 			weblink          sql.NullString
 			artwork          int
 		)
@@ -110,7 +112,10 @@ func loadFolgen(db *sql.DB) ([]Folge, error) {
 			&amazonMusicID,
 			&youtubeMusicID,
 			&deezerID,
-			&cover,
+			&urlCoverDrei,
+			&coverIndicator,
+			&urlCoverApple,
+			&urlCoverKosmos,
 			&weblink,
 			&artwork,
 		); err != nil {
@@ -126,7 +131,7 @@ func loadFolgen(db *sql.DB) ([]Folge, error) {
 			ReleaseDate:   nullableNonEmptyString(veroeffentlicht),
 			TotalDuration: nullableInt64(gesamtdauer),
 			Streaming:     buildStreaming(appleMusicID, spotifyID, bookbeatID, amazonMusicID, youtubeMusicID, deezerID),
-			Cover:         nullableNonEmptyString(cover),
+			Cover:         selectCoverURL(sammlung, nummer, titel, coverIndicator, urlCoverDrei, urlCoverApple, urlCoverKosmos),
 			Weblink:       nullableNonEmptyString(weblink),
 			Authors:       []string{},
 			ScriptAuthors: []string{},
@@ -297,7 +302,32 @@ func buildStreaming(ids ...sql.NullString) map[string]Streaming {
 	return streaming
 }
 
+func selectCoverURL(
+	sammlung string,
+	nummer sql.NullInt64,
+	titel string,
+	coverIndicator int,
+	urlCoverDrei, urlCoverApple, urlCoverKosmos sql.NullString,
+) *string {
+	if cover := nullableNonEmptyString(urlCoverDrei); cover != nil {
+		return cover
+	}
+	if coverIndicator > 0 {
+		if cover := buildAssetURL(sammlung, nummer, titel, "cover.png"); cover != nil {
+			return cover
+		}
+	}
+	if cover := nullableNonEmptyString(urlCoverApple); cover != nil {
+		return cover
+	}
+	return nullableNonEmptyString(urlCoverKosmos)
+}
+
 func buildArtworkURL(sammlung string, nummer sql.NullInt64, titel string) *string {
+	return buildAssetURL(sammlung, nummer, titel, "artwork.webp")
+}
+
+func buildAssetURL(sammlung string, nummer sql.NullInt64, titel, filename string) *string {
 	folder := folderForCollection(sammlung)
 	if folder == "" {
 		return nil
@@ -332,7 +362,7 @@ func buildArtworkURL(sammlung string, nummer sql.NullInt64, titel string) *strin
 	assetURL := url.URL{
 		Scheme: "https",
 		Host:   "dreimetadaten.de",
-		Path:   fmt.Sprintf("/data/%s/%s/artwork.webp", folder, pathName),
+		Path:   fmt.Sprintf("/data/%s/%s/%s", folder, pathName, filename),
 	}
 	artworkURL := assetURL.String()
 	return &artworkURL

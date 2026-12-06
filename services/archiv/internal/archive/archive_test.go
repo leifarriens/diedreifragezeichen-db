@@ -76,8 +76,10 @@ INSERT INTO "hörspielBuchautor" VALUES (1, 1), (1, 2);
 INSERT INTO "hörspielSkriptautor" VALUES (1, 3);
 INSERT INTO "sprechrolle" VALUES (1, 1, 1, 2), (2, 1, 2, 1);
 INSERT INTO "spricht" VALUES (1, 4, 1), (1, 6, 2), (2, 5, 1);
+ALTER TABLE "hörspiel" ADD COLUMN "cover" INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE "hörspiel" ADD COLUMN "urlCoverApple" TEXT;
 ALTER TABLE "hörspiel" ADD COLUMN "urlCoverKosmos" TEXT;
+UPDATE "hörspiel" SET "cover" = 1 WHERE "hörspielID" = 2;
 UPDATE "hörspiel" SET "urlCoverApple" = 'https://cdn.example/itunes1', "urlCoverKosmos" = 'https://cdn.example/kosmos1' WHERE "hörspielID" = 1;
 UPDATE "hörspiel" SET "urlCoverApple" = 'https://cdn.example/itunes2', "urlCoverKosmos" = 'https://cdn.example/kosmos2' WHERE "hörspielID" = 2;
 UPDATE "hörspiel" SET "urlCoverApple" = '', "urlCoverKosmos" = 'https://cdn.example/kosmos4' WHERE "hörspielID" = 4;
@@ -145,8 +147,8 @@ func TestLoadFolgenMapsSelectedFields(t *testing.T) {
 	if specialFolge.Authors == nil || specialFolge.ScriptAuthors == nil || specialFolge.VoiceRoles == nil {
 		t.Fatalf("expected empty credit fields to be arrays: %+v", specialFolge)
 	}
-	if specialFolge.Cover == nil || *specialFolge.Cover != "https://cdn.example/itunes2" {
-		t.Fatalf("expected Apple cover fallback: %+v", specialFolge.Cover)
+	if specialFolge.Cover == nil || *specialFolge.Cover != "https://dreimetadaten.de/data/Spezial/Master-of-Chess-Live--Unplugged/cover.png" {
+		t.Fatalf("expected generated cover asset before Apple fallback: %+v", specialFolge.Cover)
 	}
 	if specialFolge.Artwork == nil || *specialFolge.Artwork != "https://dreimetadaten.de/data/Spezial/Master-of-Chess-Live--Unplugged/artwork.webp" {
 		t.Fatalf("unexpected special artwork URL: %+v", specialFolge.Artwork)
@@ -157,6 +159,71 @@ func TestLoadFolgenMapsSelectedFields(t *testing.T) {
 	if folgen[2].Cover == nil || *folgen[2].Cover != "https://cdn.example/kosmos4" {
 		t.Fatalf("expected Kosmos cover fallback after an empty Apple URL: %+v", folgen[2].Cover)
 	}
+}
+
+func TestSelectCoverURLFallbackOrder(t *testing.T) {
+	validURL := func(value string) sql.NullString {
+		return sql.NullString{String: value, Valid: true}
+	}
+	tests := []struct {
+		name             string
+		coverIndicator   int
+		dreifragezeichen sql.NullString
+		apple            sql.NullString
+		kosmos           sql.NullString
+		want             *string
+	}{
+		{
+			name:             "official URL first",
+			coverIndicator:   1,
+			dreifragezeichen: validURL("https://example.com/official.jpg"),
+			apple:            validURL("https://example.com/apple.jpg"),
+			kosmos:           validURL("https://example.com/kosmos.jpg"),
+			want:             stringPointer("https://example.com/official.jpg"),
+		},
+		{
+			name:           "generated cover before Apple",
+			coverIndicator: 1,
+			apple:          validURL("https://example.com/apple.jpg"),
+			kosmos:         validURL("https://example.com/kosmos.jpg"),
+			want:           stringPointer("https://dreimetadaten.de/data/Spezial/Test-Titel/cover.png"),
+		},
+		{
+			name:   "Apple before Kosmos",
+			apple:  validURL("https://example.com/apple.jpg"),
+			kosmos: validURL("https://example.com/kosmos.jpg"),
+			want:   stringPointer("https://example.com/apple.jpg"),
+		},
+		{
+			name:   "Kosmos last fallback",
+			kosmos: validURL("https://example.com/kosmos.jpg"),
+			want:   stringPointer("https://example.com/kosmos.jpg"),
+		},
+		{
+			name: "missing URLs return nil",
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got := selectCoverURL(
+				"specials",
+				sql.NullInt64{},
+				"Test Titel",
+				test.coverIndicator,
+				test.dreifragezeichen,
+				test.apple,
+				test.kosmos,
+			)
+			if !reflect.DeepEqual(got, test.want) {
+				t.Fatalf("selectCoverURL() = %v, want %v", got, test.want)
+			}
+		})
+	}
+}
+
+func stringPointer(value string) *string {
+	return &value
 }
 
 func TestHTTPHandlerServesNewContractAndDetail(t *testing.T) {
