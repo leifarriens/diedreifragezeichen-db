@@ -1,8 +1,12 @@
+import type { Collection } from "@ddfdb/archiv/contracts";
+
 export const FIRST_RELEASE_YEAR = 1979;
+
+const COLLECTIONS: Collection[] = ["serie", "specials"];
 
 export interface ArchiveFilters {
   authors: string[];
-  includeSpecials: boolean;
+  collections: Collection[];
   roles: string[];
   scriptAuthors: string[];
   searchTerm: string;
@@ -28,7 +32,7 @@ export function readArchiveFilters(
 
   return {
     authors: readList(params, "authors"),
-    includeSpecials: params.get("specials") !== "0",
+    collections: readCollections(params),
     roles: readList(params, "roles"),
     scriptAuthors: readList(params, "scriptAuthors"),
     searchTerm: params.get("q") ?? "",
@@ -52,7 +56,6 @@ export function writeArchiveFilters(
   const values = {
     q: filters.searchTerm || null,
     sort: filters.sortOrder === "newest" ? null : filters.sortOrder,
-    specials: filters.includeSpecials ? null : "0",
     yearFrom:
       filters.yearRange.min === FIRST_RELEASE_YEAR
         ? null
@@ -68,12 +71,31 @@ export function writeArchiveFilters(
     else params.set(key, value);
   }
 
+  params.delete("specials");
+  writeList(params, "collections", normalizeCollections(filters.collections));
   writeList(params, "authors", filters.authors);
   writeList(params, "roles", filters.roles);
   writeList(params, "scriptAuthors", filters.scriptAuthors);
   writeList(params, "speakers", filters.speakers);
 
   return params.toString();
+}
+
+function isCollection(value: string): value is Collection {
+  return value === "serie" || value === "specials";
+}
+
+function normalizeCollections(values: string[]): Collection[] {
+  const selected = new Set(values.filter(isCollection));
+  return COLLECTIONS.filter((collection) => selected.has(collection));
+}
+
+function readCollections(params: URLSearchParams): Collection[] {
+  if (!params.has("collections")) {
+    return params.get("specials") === "0" ? ["serie"] : [];
+  }
+
+  return normalizeCollections(params.getAll("collections"));
 }
 
 function readList(params: URLSearchParams, key: string): string[] {

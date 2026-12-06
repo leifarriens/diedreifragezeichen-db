@@ -1,6 +1,7 @@
 "use client";
 
 import type { FolgeWithCommunityRating } from "@ddfdb/core";
+import type { ReactNode } from "react";
 
 import Link from "next/link";
 
@@ -10,7 +11,7 @@ import { useHydrateFolgenWithUserData } from "../folgen/use-hydrate-folgen-with-
 interface FolgenCollectionProps {
   folgen: FolgeWithCommunityRating[];
   showAllQuery: string;
-  title: string;
+  title: ReactNode;
   totalFolgenCount: number;
 }
 
@@ -28,7 +29,7 @@ export function FolgenCollection({
     <div>
       <div className="flex">
         <Link className="flex flex-row items-center" href={href}>
-          <h2 className="group mb-7 text-xl font-semibold">
+          <h2 className="group mb-7 text-xl">
             {title}{" "}
             <span className="text-xl font-light">({totalFolgenCount})</span>{" "}
             <span className="text-base font-light hover:underline">

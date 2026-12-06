@@ -8,6 +8,8 @@ import {
 } from "@orama/orama";
 import { tokenizer as oramaTokenizer } from "@orama/orama/components";
 
+export type Collection = "serie" | "specials";
+
 export interface SearchableFolge {
   authors: string[];
   collection: string;
@@ -25,7 +27,7 @@ export interface SearchableFolge {
 export interface SearchCriteria {
   filters?: {
     authors?: string[];
-    collections?: string[];
+    collections?: Collection[];
     roles?: string[];
     scriptAuthors?: string[];
     speakers?: string[];

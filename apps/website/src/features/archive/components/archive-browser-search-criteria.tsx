@@ -29,7 +29,8 @@ export function ArchiveBrowserSearchCriteria({
   const scriptAuthorOptions = toComboboxItems(availableOptions.scriptAuthors);
   // const collectionOptions = toComboboxItems(availableOptions.collections);
 
-  const includeSpecials = state.collections.length === 0;
+  const includeSpecials =
+    state.collections.length === 0 || state.collections.includes("specials");
 
   return (
     <>
@@ -56,9 +57,7 @@ export function ArchiveBrowserSearchCriteria({
           checked={includeSpecials}
           label={l.ARCHIVE.SORTING.SHOW_SPECIALS}
           onCheckedChange={(checked) => {
-            onChange({
-              collections: checked ? [] : ["serie"],
-            });
+            onChange({ collections: checked ? [] : ["serie"] });
           }}
         />
       </div>

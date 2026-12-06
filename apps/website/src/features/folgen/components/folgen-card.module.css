@@ -1,6 +1,4 @@
 .overlay {
-  background-size: 150%, auto, cover;
-  background-repeat: no-repeat;
   filter: blur(16px) brightness(50%);
 }
 

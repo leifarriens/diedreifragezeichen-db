@@ -49,7 +49,7 @@ export const FolgenCard = memo(function FolgenGridItem({
     <article
       className={cn(
         styles.container,
-        "group relative w-full overflow-hidden rounded-xl bg-cover transition-transform duration-150 ease-out hover:z-10 hover:scale-[1.2] hover:shadow-2xl",
+        "group relative w-full overflow-hidden rounded-xl transition-transform duration-150 ease-out hover:z-10 hover:scale-[1.2] hover:shadow-2xl",
       )}
       onFocusCapture={() => {
         setShowBackground(true);

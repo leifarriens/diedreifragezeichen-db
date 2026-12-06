@@ -37,7 +37,8 @@ export function ArchiveBrowser({
 
   const displayedFolgen = hydratedFolgen;
 
-  const includeSpecials = state.collections.length === 0;
+  const includeSpecials =
+    state.collections.length === 0 || state.collections.includes("specials");
 
   return (
     <Wrapper>

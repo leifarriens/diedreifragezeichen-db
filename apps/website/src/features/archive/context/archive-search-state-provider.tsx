@@ -26,7 +26,6 @@ import {
 
 const ARCHIVE_ROUTE = "/";
 const ARCHIVE_DEFAULT_COLLECTIONS: Collection[] = [];
-const ARCHIVE_SERIE_ONLY_COLLECTIONS: Collection[] = ["serie"];
 const SEARCH_STATE_FIELDS: readonly (keyof SearchState)[] = [
   "authors",
   "collections",
@@ -210,9 +209,7 @@ function filtersWithStateFields(
     ...(fields.includes("speakers") && { speakers: state.speakers }),
     ...(fields.includes("term") && { searchTerm: state.term }),
     ...(fields.includes("sort") && { sortOrder: state.sort }),
-    ...(fields.includes("collections") && {
-      includeSpecials: state.collections.length === 0,
-    }),
+    ...(fields.includes("collections") && { collections: state.collections }),
     ...(fields.includes("yearRange") && { yearRange: state.yearRange }),
   };
 }
@@ -232,7 +229,9 @@ function isEmptySearchState(state: SearchState, currentYear: number) {
     state.scriptAuthors.length === 0 &&
     state.speakers.length === 0 &&
     state.term === "" &&
-    state.collections.length === 0 &&
+    (state.collections.length === 0 ||
+      (state.collections.includes("serie") &&
+        state.collections.includes("specials"))) &&
     state.yearRange.min === FIRST_RELEASE_YEAR &&
     state.yearRange.max === currentYear
   );
@@ -241,9 +240,7 @@ function isEmptySearchState(state: SearchState, currentYear: number) {
 function stateFromFilters(filters: ArchiveFilters): SearchState {
   return {
     authors: filters.authors,
-    collections: filters.includeSpecials
-      ? ARCHIVE_DEFAULT_COLLECTIONS
-      : ARCHIVE_SERIE_ONLY_COLLECTIONS,
+    collections: filters.collections,
     roles: filters.roles,
     scriptAuthors: filters.scriptAuthors,
     sort:

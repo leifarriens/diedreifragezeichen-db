@@ -10,7 +10,7 @@ describe("archive filter query parameters", () => {
   it("uses defaults for an empty URL", () => {
     expect(readArchiveFilters("", CURRENT_YEAR)).toEqual({
       authors: [],
-      includeSpecials: true,
+      collections: [],
       roles: [],
       scriptAuthors: [],
       searchTerm: "",
@@ -23,7 +23,7 @@ describe("archive filter query parameters", () => {
   it("round-trips search, sorting, specials and years", () => {
     const filters: ArchiveFilters = {
       authors: ["André Marx", "H. G. Francis"],
-      includeSpecials: true,
+      collections: ["serie", "specials"],
       roles: ["Hugenay"],
       scriptAuthors: ["André Minninger"],
       searchTerm: "Geister & ??? ä",
@@ -39,19 +39,63 @@ describe("archive filter query parameters", () => {
     ).toEqual(filters);
   });
 
-  it("omits specials when enabled and uses zero when disabled", () => {
+  it("reads repeated collection filters and supports legacy specials flags", () => {
+    expect(readArchiveFilters("", CURRENT_YEAR).collections).toEqual([]);
+    expect(
+      readArchiveFilters("?collections=specials", CURRENT_YEAR).collections,
+    ).toEqual(["specials"]);
+    expect(
+      readArchiveFilters(
+        "?collections=specials&collections=serie&collections=specials&collections=unknown",
+        CURRENT_YEAR,
+      ).collections,
+    ).toEqual(["serie", "specials"]);
+    expect(
+      readArchiveFilters(
+        "?collections=specials&specials=0",
+        CURRENT_YEAR,
+      ).collections,
+    ).toEqual(["specials"]);
+    expect(readArchiveFilters("?specials=0", CURRENT_YEAR).collections).toEqual([
+      "serie",
+    ]);
+    expect(readArchiveFilters("?specials=1", CURRENT_YEAR).collections).toEqual(
+      [],
+    );
+  });
+
+  it("writes all, one, or both collection values", () => {
     const defaults = readArchiveFilters("", CURRENT_YEAR);
 
     expect(writeArchiveFilters("", defaults, CURRENT_YEAR)).toBe("");
     expect(
-      readArchiveFilters("?specials=1", CURRENT_YEAR).includeSpecials,
-    ).toBe(true);
-
-    const disabled = { ...defaults, includeSpecials: false };
-    expect(writeArchiveFilters("", disabled, CURRENT_YEAR)).toBe("specials=0");
+      writeArchiveFilters(
+        "",
+        { ...defaults, collections: ["serie"] },
+        CURRENT_YEAR,
+      ),
+    ).toBe("collections=serie");
     expect(
-      readArchiveFilters("?specials=0", CURRENT_YEAR).includeSpecials,
-    ).toBe(false);
+      writeArchiveFilters(
+        "",
+        { ...defaults, collections: ["specials"] },
+        CURRENT_YEAR,
+      ),
+    ).toBe("collections=specials");
+    expect(
+      writeArchiveFilters(
+        "",
+        { ...defaults, collections: ["serie", "specials"] },
+        CURRENT_YEAR,
+      ),
+    ).toBe("collections=serie&collections=specials");
+    expect(
+      writeArchiveFilters(
+        "?specials=0",
+        defaults,
+        CURRENT_YEAR,
+      ),
+    ).toBe("");
   });
 
   it("reads repeated filter parameters and ignores empty or duplicate values", () => {
@@ -85,7 +129,7 @@ describe("archive filter query parameters", () => {
   it("removes default filters and preserves unrelated parameters", () => {
     expect(
       writeArchiveFilters(
-        "?q=test&sort=oldest&specials=1&yearFrom=1990&yearTo=2000&speakers=Hugo&roles=Hugenay&authors=Marx&scriptAuthors=Minninger&utm_source=link",
+        "?q=test&sort=oldest&collections=serie&collections=specials&yearFrom=1990&yearTo=2000&speakers=Hugo&roles=Hugenay&authors=Marx&scriptAuthors=Minninger&utm_source=link",
         readArchiveFilters("", CURRENT_YEAR),
         CURRENT_YEAR,
       ),
@@ -97,7 +141,7 @@ describe("archive filter query parameters", () => {
     (year) => {
       expect(
         readArchiveFilters(
-          `?yearFrom=${year}&yearTo=${year}&sort=invalid&specials=false`,
+          `?yearFrom=${year}&yearTo=${year}&sort=invalid&collections=invalid`,
           CURRENT_YEAR,
         ),
       ).toEqual(readArchiveFilters("", CURRENT_YEAR));

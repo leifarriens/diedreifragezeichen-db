@@ -24,7 +24,7 @@ import { Card } from "@/components/ui/card";
 import { ExternalLink } from "@/components/ui/external-link/external-link";
 import { Wrapper } from "@/components/ui/wrapper";
 import { FolgenBookmarkButtonForFolge } from "@/features/bookmarks/folgen-bookmark-button";
-import { FolgenRoleCollections } from "@/features/folgen-collections/folgen-role-collections";
+import { FolgenCollections } from "@/features/folgen-collections/folgen-collections";
 import { FolgenCover } from "@/features/folgen/components/folgen-cover";
 import { FolgenStreamingLinks } from "@/features/folgen/folgen-streaming-links/folge-streaming-links";
 import { FolgenListenedButtonForFolge } from "@/features/listened/folgen-listened-button";
@@ -371,7 +371,7 @@ async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
             </div>
 
             <Suspense>
-              <FolgenRoleCollections folge={folge} />
+              <FolgenCollections folge={folge} />
             </Suspense>
           </div>
         </Wrapper>

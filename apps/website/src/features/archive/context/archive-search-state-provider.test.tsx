@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ArchiveBrowserSearchCriteria } from "../components/archive-browser-search-criteria";
@@ -14,35 +14,45 @@ vi.mock("next/navigation", () => ({
 }));
 
 afterEach(() => {
+  cleanup();
   vi.useRealTimers();
   window.history.replaceState(null, "", "/");
 });
 
 describe("ArchiveSearchStateProvider", () => {
-  it("keeps the specials switch off after writing zero to the URL", () => {
-    window.history.replaceState(null, "", "/");
+  it("reads and persists repeated collection filter parameters", () => {
+    window.history.replaceState(
+      null,
+      "",
+      "/?collections=serie&collections=specials",
+    );
 
     render(
       <ArchiveSearchStateProvider currentYear={2025}>
-        <ArchiveCriteriaSwitch />
+        <CollectionFilters />
       </ArchiveSearchStateProvider>,
     );
 
-    const toggle = screen.getByRole("switch");
-    expect(toggle.getAttribute("aria-checked")).toBe("true");
-
-    fireEvent.click(toggle);
-
-    expect(new URLSearchParams(window.location.search).get("specials")).toBe(
-      "0",
+    expect(screen.getByTestId("collections").textContent).toBe(
+      '["serie","specials"]',
     );
-    expect(toggle.getAttribute("aria-checked")).toBe("false");
 
+    fireEvent.click(screen.getByRole("button", { name: "Select specials" }));
+    expect(
+      new URLSearchParams(window.location.search).getAll("collections"),
+    ).toEqual(["specials"]);
+    expect(screen.getByTestId("collections").textContent).toBe('["specials"]');
+
+    fireEvent.click(screen.getByRole("button", { name: "Select both" }));
+    expect(
+      new URLSearchParams(window.location.search).getAll("collections"),
+    ).toEqual(["serie", "specials"]);
+
+    window.history.replaceState(null, "", "/?collections=serie");
     act(() => {
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
-
-    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByTestId("collections").textContent).toBe('["serie"]');
   });
 
   it("restores combobox filters from the URL and persists updates", () => {
@@ -131,6 +141,32 @@ function ArchiveCriteriaSwitch() {
       onChange={updateState}
       state={state}
     />
+  );
+}
+
+function CollectionFilters() {
+  const { state, updateState } = useArchiveSearchState();
+
+  return (
+    <>
+      <output data-testid="collections">{JSON.stringify(state.collections)}</output>
+      <button
+        onClick={() => {
+          updateState({ collections: ["specials"] });
+        }}
+        type="button"
+      >
+        Select specials
+      </button>
+      <button
+        onClick={() => {
+          updateState({ collections: ["serie", "specials"] });
+        }}
+        type="button"
+      >
+        Select both
+      </button>
+    </>
   );
 }
 
