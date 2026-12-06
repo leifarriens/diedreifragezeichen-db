@@ -17,13 +17,14 @@ import {
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { cache } from "react";
+import { cache, Suspense } from "react";
 
 import { SITE_NAME, SITE_URL } from "@/app/constants";
 import { Card } from "@/components/ui/card";
 import { ExternalLink } from "@/components/ui/external-link/external-link";
 import { Wrapper } from "@/components/ui/wrapper";
 import { FolgenBookmarkButtonForFolge } from "@/features/bookmarks/folgen-bookmark-button";
+import { FolgenRoleCollections } from "@/features/folgen-collections/folgen-role-collections";
 import { FolgenCover } from "@/features/folgen/components/folgen-cover";
 import { FolgenStreamingLinks } from "@/features/folgen/folgen-streaming-links/folge-streaming-links";
 import { FolgenListenedButtonForFolge } from "@/features/listened/folgen-listened-button";
@@ -368,6 +369,10 @@ async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
                 </Card>
               )}
             </div>
+
+            <Suspense>
+              <FolgenRoleCollections folge={folge} />
+            </Suspense>
           </div>
         </Wrapper>
       </main>

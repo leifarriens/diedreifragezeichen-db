@@ -33,3 +33,17 @@ The title and description are the only episode data included in the model contex
 Pass `--show-thinking` to stream the model's thinking to stderr during generation,
 when supported by the selected Ollama model. Printing thinking is off by default.
 It accepts the same `--endpoint`, `--output`, and `--model` options as `scripts/generate_cover_alt_text.py`.
+
+### Select usefull information from archiv API
+
+```sh
+curl -s http://localhost:8080/folgen | jq '
+  map({
+    title,
+    description,
+    totalDuration,
+    voiceRoles: (.voiceRoles | map({
+      role
+    }))
+  })'
+```

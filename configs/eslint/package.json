@@ -18,7 +18,7 @@
   },
   "devDependencies": {
     "@ddfdb/tsconfig": "workspace:*",
-    "@eslint-react/eslint-plugin": "^5.30.6",
+    "@eslint-react/eslint-plugin": "^5.30.8",
     "@eslint/js": "^10.0.0",
     "eslint": "catalog:",
     "eslint-plugin-react-hooks": "^7.1.1",
