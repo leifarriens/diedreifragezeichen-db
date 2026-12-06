@@ -183,6 +183,12 @@ settings:
 
 catalogs:
   default:
+    '@playwright/test':
+      specifier: ^1.65.1
+      version: 1.65.1
+    '@types/node':
+      specifier: ^24.19.4
+      version: 24.19.4
     '@vitest/coverage-v8':
       specifier: ^5.1.2
       version: 5.1.2
@@ -210,7 +216,7 @@ importers:
         specifier: ^2.11.13
         version: 2.11.13(@types/node@24.19.4)
       '@types/node':
-        specifier: ^24.19.4
+        specifier: 'catalog:'
         version: 24.19.4
       knip:
         specifier: ^6.51.0
@@ -509,7 +515,7 @@ importers:
         specifier: workspace:*
         version: link:../../configs/typescript
       '@playwright/test':
-        specifier: ^1.65.1
+        specifier: 'catalog:'
         version: 1.65.1
       '@tailwindcss/typography':
         specifier: ^0.5.20
@@ -521,7 +527,7 @@ importers:
         specifier: ^2.0.14
         version: 2.0.14
       '@types/node':
-        specifier: ^24.19.4
+        specifier: 'catalog:'
         version: 24.19.4
       '@types/react':
         specifier: ~19.3.3
@@ -825,9 +831,21 @@ importers:
 
   services/archiv:
     devDependencies:
+      '@ddfdb/tsconfig':
+        specifier: workspace:*
+        version: link:../../configs/typescript
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.65.1
       '@types/k6':
         specifier: ^2.4.1
         version: 2.4.1
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.4
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
 
 packages:
 

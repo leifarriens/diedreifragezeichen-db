@@ -693,45 +693,27 @@ func TestHTTPHandlerLogsRequestMetadata(t *testing.T) {
 	}
 }
 
-func TestCORSAllowsLocalClientAndPreflight(t *testing.T) {
+func TestHTTPHandlerDoesNotAllowCrossOriginRequests(t *testing.T) {
 	handler := newHTTPHandler(nil, zerolog.New(io.Discard))
-	preflight := httptest.NewRequest(http.MethodOptions, "/folgen", nil)
-	preflight.Header.Set("Origin", localClientOrigin)
-	preflight.Header.Set("Access-Control-Request-Method", http.MethodGet)
-	preflightResponse := httptest.NewRecorder()
-	handler.ServeHTTP(preflightResponse, preflight)
+	for _, origin := range []string{"http://localhost:8081", "https://example.com"} {
+		for _, method := range []string{http.MethodGet, http.MethodOptions} {
+			t.Run(origin+"/"+method, func(t *testing.T) {
+				request := httptest.NewRequest(method, "/healthz", nil)
+				request.Header.Set("Origin", origin)
+				if method == http.MethodOptions {
+					request.Header.Set("Access-Control-Request-Method", http.MethodGet)
+				}
+				response := httptest.NewRecorder()
+				handler.ServeHTTP(response, request)
 
-	if preflightResponse.Code != http.StatusNoContent {
-		t.Fatalf("preflight status = %d, want %d", preflightResponse.Code, http.StatusNoContent)
-	}
-	if preflightResponse.Header().Get("Access-Control-Allow-Origin") != localClientOrigin {
-		t.Fatalf("unexpected allowed origin: %q", preflightResponse.Header().Get("Access-Control-Allow-Origin"))
-	}
-	if preflightResponse.Header().Get("Access-Control-Allow-Methods") != "GET, OPTIONS" {
-		t.Fatalf("unexpected allowed methods: %q", preflightResponse.Header().Get("Access-Control-Allow-Methods"))
-	}
-
-	request := httptest.NewRequest(http.MethodGet, "/healthz", nil)
-	request.Header.Set("Origin", localClientOrigin)
-	response := httptest.NewRecorder()
-	handler.ServeHTTP(response, request)
-	if response.Code != http.StatusOK || response.Header().Get("Access-Control-Allow-Origin") != localClientOrigin {
-		t.Fatalf("GET response did not allow the local origin: status=%d headers=%v", response.Code, response.Header())
-	}
-}
-
-func TestCORSRejectsUnexpectedPreflightOrigin(t *testing.T) {
-	handler := newHTTPHandler(nil, zerolog.New(io.Discard))
-	request := httptest.NewRequest(http.MethodOptions, "/folgen", nil)
-	request.Header.Set("Origin", "http://example.com")
-	response := httptest.NewRecorder()
-	handler.ServeHTTP(response, request)
-
-	if response.Code != http.StatusForbidden {
-		t.Fatalf("preflight status = %d, want %d", response.Code, http.StatusForbidden)
-	}
-	if response.Header().Get("Access-Control-Allow-Origin") != "" {
-		t.Fatalf("unexpected allowed origin: %q", response.Header().Get("Access-Control-Allow-Origin"))
+				if allowed := response.Header().Get("Access-Control-Allow-Origin"); allowed != "" {
+					t.Errorf("unexpected allowed origin: %q", allowed)
+				}
+				if method == http.MethodOptions && response.Code != http.StatusMethodNotAllowed {
+					t.Errorf("preflight status = %d, want %d", response.Code, http.StatusMethodNotAllowed)
+				}
+			})
+		}
 	}
 }
 

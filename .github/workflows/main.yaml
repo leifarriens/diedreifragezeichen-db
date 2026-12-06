@@ -18,3 +18,4 @@ jobs:
     secrets: inherit
     with:
       environment: production
+      archiv_url: https://archiv.ddfdb.de

@@ -1,0 +1,4 @@
+{
+  "extends": "@ddfdb/tsconfig/base.json",
+  "include": ["tests", "package.json", "playwright.config.ts"]
+}

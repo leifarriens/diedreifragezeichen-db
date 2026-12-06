@@ -37,9 +37,13 @@ Documentation-only changes do not require targeted verification loops or the ful
 
 ## Targeted commands
 
-Replace `@la/core` with the affected package's actual `name` from its `package.json`.
+Replace `@ddfdb/core` with the affected package's actual `name` from its `package.json`.
 
 ```bash
-pnpm turbo --filter=@la/core lint -- --fix
-pnpm turbo --filter=@la/core lint
+pnpm turbo --filter=@ddfdb/core lint -- --fix
+pnpm turbo --filter=@ddfdb/core lint
 ```
+
+## Conventions
+
+Follow [GitHub Actions Guidelines](docs/guidelines/github-actions.md) when working with GitHub Actions workflow or composite action files.

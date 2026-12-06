@@ -5,3 +5,6 @@ dist/
 node_modules/
 tmp/
 *.log
+tests/
+playwright-report/
+test-results/

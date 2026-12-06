@@ -12,10 +12,15 @@
     "clean": "git clean -xdf .cache .turbo dist tmp",
     "dev": "go tool air",
     "lint": "test -z \"$(gofmt -l .)\" && go vet ./...",
-    "typecheck": "go test -run '^$' ./...",
-    "test": "go test ./..."
+    "typecheck": "go test -run '^$' ./... && tsc --noEmit",
+    "test": "go test ./...",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
-    "@types/k6": "^2.4.1"
+    "@ddfdb/tsconfig": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/k6": "^2.4.1",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
   }
 }

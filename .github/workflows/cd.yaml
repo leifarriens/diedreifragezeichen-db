@@ -7,9 +7,14 @@ on:
         description: GitHub environment that provides deployment credentials
         required: true
         type: string
+      archiv_url:
+        description: Public Archiv URL for post-deployment checks
+        required: true
+        type: string
 
 concurrency:
   group: cd
+  # Hold the deployment lock through E2E so tests cannot race a newer deployment.
   # Do not let an older CI run replace a newer pending deployment.
   queue: max
 
@@ -20,8 +25,10 @@ jobs:
     environment: ${{ inputs.environment }}
     permissions:
       contents: read
+    outputs:
+      deploy: ${{ steps.current.outputs.deploy }}
     steps:
-      - name: Checkout repository
+      - name: 📂 Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check deployment is current
@@ -66,6 +73,16 @@ jobs:
         env:
           VPS: ${{ secrets.VPS }}
         run: |
+          set -euo pipefail
           ARCHIV_SOURCE_REV="$(git rev-parse HEAD:services/archiv)"
           export ARCHIV_SOURCE_REV
           bash scripts/deploy-archiv.sh
+
+  e2e:
+    name: E2E
+    needs: [deploy-archiv]
+    if: needs.deploy-archiv.outputs.deploy == 'true'
+    uses: ./.github/workflows/e2e-archiv.yaml
+    with:
+      environment: ${{ inputs.environment }}
+      archiv_url: ${{ inputs.archiv_url }}

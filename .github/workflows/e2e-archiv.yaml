@@ -1,0 +1,44 @@
+name: E2E Archiv
+
+run-name: E2E test ${{ inputs.environment }} Archiv
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+      archiv_url:
+        required: true
+        type: string
+
+concurrency:
+  group: e2e-archiv-${{ inputs.environment }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: E2E Archiv
+    runs-on: ubuntu-24.04
+    steps:
+      - name: 📂 Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 🛠️ Setup environment
+        uses: ./.github/actions/setup-env
+
+      - name: 🎭 Run Playwright tests
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ inputs.archiv_url }}
+        run: pnpm --filter="@ddfdb/archiv" test:e2e
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: archiv-playwright-report
+          path: services/archiv/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 30

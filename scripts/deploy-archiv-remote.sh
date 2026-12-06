@@ -55,9 +55,10 @@ fi
 rollback() {
   local status=$?
   trap - ERR
-  set +e
   printf 'Deployment failed; recent service logs follow.\n' >&2
-  compose logs --tail=100 "$service" >&2
+  if ! compose logs --tail=100 "$service" >&2; then
+    printf 'Could not retrieve service logs.\n' >&2
+  fi
   if [[ -n "$previous_image" ]]; then
     printf 'Restoring previous image %s...\n' "$previous_image" >&2
     if docker image tag "$previous_image" "$repository:latest" \

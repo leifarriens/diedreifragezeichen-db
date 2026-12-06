@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@turbo/gen": "^2.11.13",
-    "@types/node": "^24.19.4",
+    "@types/node": "catalog:",
     "knip": "^6.51.0",
     "prettier": "^3.10.2",
     "sherif": "^1.13.0",
