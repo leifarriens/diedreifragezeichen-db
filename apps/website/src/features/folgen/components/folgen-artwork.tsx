@@ -7,11 +7,11 @@ interface FolgenBackgroundProps extends Omit<
   OptimizedImageProps,
   "alt" | "size" | "src"
 > {
-  artworkUrl: string;
+  imageUrl: string;
 }
 
 export function FolgenBackground({
-  artworkUrl,
+  imageUrl,
   loading = "lazy",
   ...rest
 }: FolgenBackgroundProps) {
@@ -20,7 +20,7 @@ export function FolgenBackground({
       alt="" // Decorative image, no alt text needed
       loading={loading}
       size={64}
-      src={artworkUrl}
+      src={imageUrl}
       {...rest}
     />
   );

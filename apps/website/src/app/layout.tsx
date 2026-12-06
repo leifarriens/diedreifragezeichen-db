@@ -53,8 +53,8 @@ export default function RootLayout({
       <TRPCReactProvider>
         <ToastProvider>
           <ArchiveSearchStateProvider currentYear={INITIAL_CURRENT_YEAR}>
-            <body>
-              <div className="relative flex min-h-dvh flex-col">
+            <body className="flex min-h-dvh flex-col">
+              <div className="relative flex-1">
                 <HeaderNav />
                 <div className="grid flex-1 place-items-center items-stretch justify-items-stretch">
                   {children}

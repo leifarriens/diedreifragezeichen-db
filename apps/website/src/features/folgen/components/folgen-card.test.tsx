@@ -13,17 +13,13 @@ vi.mock("../hooks/use-intersection-observer", () => ({
 vi.mock("./folgen-cover", () => ({ FolgenCover: () => <div>Cover</div> }));
 vi.mock("./folgen-artwork", () => ({
   FolgenBackground: ({
-    artworkUrl,
+    imageUrl,
     loading,
   }: {
-    artworkUrl: string;
+    imageUrl: string;
     loading: string;
   }) => (
-    <div
-      data-loading={loading}
-      data-testid="background"
-      data-url={artworkUrl}
-    />
+    <div data-loading={loading} data-testid="background" data-url={imageUrl} />
   ),
 }));
 vi.mock("@/features/ratings/components/folgen-rating-display", () => ({

@@ -1,6 +1,6 @@
 import type { FolgeListItem } from "@ddfdb/client";
-import type { FolgeWithCommunityRating } from "@ddfdb/core";
 
+import { type FolgeWithCommunityRating, getReleaseYear } from "@ddfdb/core";
 import { createSearchEngine, type SearchEngine } from "@ddfdb/core/search";
 
 import { getFolgeListItems } from "@/server/queries/folgen";
@@ -107,7 +107,7 @@ async function FolgenDecadeCollection({
     return null;
   }
 
-  const folgeYear = new Date(refFolge.releaseDate).getFullYear() / 10;
+  const folgeYear = getReleaseYear(refFolge.releaseDate) / 10;
   const minYear = parseInt(String(folgeYear)) * 10;
   const maxYear = minYear + 9;
 

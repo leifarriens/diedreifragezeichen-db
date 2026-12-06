@@ -8,6 +8,8 @@ import {
 } from "@orama/orama";
 import { tokenizer as oramaTokenizer } from "@orama/orama/components";
 
+import { getReleaseYear } from "../folge";
+
 export type Collection = "kurzgeschichten" | "serie" | "specials";
 
 export interface SearchableFolge {
@@ -217,7 +219,7 @@ function toSearchDocument(folge: SearchableFolge): SearchDocumentInput {
     speakers: folge.voiceRoles.map(({ speaker }) => speaker),
     title: folge.title,
     ...(folge.releaseDate !== null && {
-      releaseYear: Number(folge.releaseDate.slice(0, 4)),
+      releaseYear: getReleaseYear(folge.releaseDate),
     }),
   };
 }

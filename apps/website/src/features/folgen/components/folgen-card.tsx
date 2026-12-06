@@ -138,9 +138,9 @@ function Background({
           )}
         >
           <FolgenBackground
-            artworkUrl={imageUrl}
             className="aspect-square w-full"
             fetchPriority="low"
+            imageUrl={imageUrl}
             loading="eager"
           />
         </div>

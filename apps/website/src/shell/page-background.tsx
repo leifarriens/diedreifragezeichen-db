@@ -4,14 +4,14 @@ import { FolgenBackground } from "../features/folgen/components/folgen-artwork";
 
 interface PageBackgroundProps {
   animate?: boolean;
-  artwork: string;
   className?: string;
+  imageUrl: string;
 }
 
 export function PageBackground({
   animate = false,
-  artwork,
   className,
+  imageUrl,
 }: PageBackgroundProps) {
   return (
     <div
@@ -24,8 +24,8 @@ export function PageBackground({
       )}
     >
       <FolgenBackground
-        artworkUrl={artwork}
         className="h-full w-full object-cover object-center"
+        imageUrl={imageUrl}
         loading="eager"
       />
     </div>

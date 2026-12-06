@@ -4,7 +4,7 @@ import type { AppRouter } from "@ddfdb/user-api";
 import type { QueryClient } from "@tanstack/react-query";
 
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createTRPCClient, httpBatchLink } from "@trpc/client";
+import { createTRPCClient, httpBatchLink, routerType } from "@trpc/client";
 import { createTRPCContext } from "@trpc/tanstack-react-query";
 import { useState } from "react";
 
@@ -19,8 +19,9 @@ export function TRPCReactProvider({
 }: Readonly<{ children: React.ReactNode }>) {
   const queryClient = getQueryClient();
   const [trpcClient] = useState(() =>
-    createTRPCClient<AppRouter>({
+    createTRPCClient({
       links: [httpBatchLink({ url: "/api/trpc" })],
+      router: routerType<AppRouter>(),
     }),
   );
 

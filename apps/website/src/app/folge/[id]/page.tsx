@@ -18,13 +18,16 @@ import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache, Suspense } from "react";
+import { cn } from "tailwind-variants";
 
 import { SITE_NAME, SITE_URL } from "@/app/constants";
 import { Card } from "@/components/ui/card";
+import { ExpandableCard } from "@/components/ui/card/expandable-card";
 import { ExternalLink } from "@/components/ui/external-link/external-link";
 import { Wrapper } from "@/components/ui/wrapper";
 import { FolgenBookmarkButtonForFolge } from "@/features/bookmarks/folgen-bookmark-button";
 import { FolgenCollections } from "@/features/folgen-collections/folgen-collections";
+import { FolgenBadge } from "@/features/folgen-details/components/folgen-badge";
 import { FolgenCover } from "@/features/folgen/components/folgen-cover";
 import { FolgenStreamingLinks } from "@/features/folgen/folgen-streaming-links/folge-streaming-links";
 import { FolgenListenedButtonForFolge } from "@/features/listened/folgen-listened-button";
@@ -148,6 +151,8 @@ async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
   } = folge;
 
   const isReleased = isReleasDateInThePast(releaseDate);
+  const hasAuthors = authors.length > 0 || scriptAuthors.length > 0;
+  const background = artwork ?? cover;
 
   return (
     <>
@@ -173,6 +178,8 @@ async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
                   {title}
                 </span>
               </h1>
+
+              <FolgenBadge folge={folge} />
 
               {folge.number ? (
                 <p className="mt-1 text-neutral-200 md:mt-2 md:text-lg">
@@ -279,9 +286,16 @@ async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
               </Card>
             )}
 
-            <div className="grid gap-8 md:grid-cols-3 lg:gap-14">
+            <div
+              className={cn("grid gap-8 lg:gap-14", {
+                "md:grid-cols-3": hasAuthors,
+              })}
+            >
               {voiceRoles.length > 0 && (
-                <Card className="text-sm md:col-span-2 md:text-base">
+                <ExpandableCard
+                  className="text-sm md:col-span-2 md:text-base"
+                  initialHeight={200}
+                >
                   <h2 className="mb-4 text-2xl font-medium">Sprechrollen</h2>
 
                   <table className="w-full table-fixed border-separate border-spacing-y-2">
@@ -316,10 +330,10 @@ async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
                       ))}
                     </tbody>
                   </table>
-                </Card>
+                </ExpandableCard>
               )}
 
-              {(authors.length > 0 || scriptAuthors.length > 0) && (
+              {hasAuthors && (
                 <Card className="self-start">
                   <h2 className="mb-4 text-2xl font-medium">Autoren</h2>
 
@@ -377,7 +391,7 @@ async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
         </Wrapper>
       </main>
 
-      {artwork && <PageBackground animate artwork={artwork} />}
+      {background && <PageBackground animate imageUrl={background} />}
     </>
   );
 }

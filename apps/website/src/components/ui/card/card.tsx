@@ -2,7 +2,9 @@ import type { ComponentProps } from "react";
 
 import { cn } from "tailwind-variants";
 
-export function Card({ children, className, ...rest }: ComponentProps<"div">) {
+export type CardProps = ComponentProps<"div">;
+
+export function Card({ children, className, ...rest }: CardProps) {
   return (
     <div
       className={cn(

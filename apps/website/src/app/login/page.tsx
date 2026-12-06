@@ -32,7 +32,7 @@ export default function LoginPage() {
 
       <PageBackground
         animate={false}
-        artwork="https://dreimetadaten.de/data/Serie/078/artwork.webp"
+        imageUrl="https://dreimetadaten.de/data/Serie/078/artwork.webp"
       />
     </>
   );
