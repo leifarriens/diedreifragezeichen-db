@@ -1,6 +1,6 @@
 "use client";
 
-import type { FolgeWithCommunityRating } from "@ddfdb/core";
+import type { FolgeListItem } from "@ddfdb/client";
 import type { ReactNode } from "react";
 
 import Link from "next/link";
@@ -9,7 +9,7 @@ import { FolgenGrid } from "../folgen/components/folgen-grid";
 import { useHydrateFolgenWithUserData } from "../folgen/use-hydrate-folgen-with-user-data";
 
 interface FolgenCollectionProps {
-  folgen: FolgeWithCommunityRating[];
+  folgen: FolgeListItem[];
   showAllQuery: string;
   title: ReactNode;
   totalFolgenCount: number;

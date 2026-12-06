@@ -5,10 +5,9 @@ import {
   pgTable,
   primaryKey,
   smallint,
-  text,
 } from "drizzle-orm/pg-core";
 
-import { user } from "./auth";
+import { userId } from "./auth";
 import { createdAt, folgeId, updatedAt } from "./shared";
 
 export const rating = pgTable(
@@ -18,9 +17,7 @@ export const rating = pgTable(
     folgeId,
     score: smallint().notNull(),
     updatedAt,
-    userId: text()
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+    userId,
   },
   (table) => [
     primaryKey({

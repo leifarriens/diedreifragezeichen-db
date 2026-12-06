@@ -1,8 +1,9 @@
+import type { FolgeListItem } from "@ddfdb/client";
 import type { FolgeWithCommunityRating } from "@ddfdb/core";
 
 import { createSearchEngine, type SearchEngine } from "@ddfdb/core/search";
 
-import { getAllFolgenWithCommunityRatings } from "@/server/queries/folgen";
+import { getFolgeListItems } from "@/server/queries/folgen";
 
 import { FolgenCollection } from "./folgen-collection";
 
@@ -16,11 +17,16 @@ const SIGNIFICANT_ROLES = [
   "Rubbish George",
   "Jelena Charkova",
   "Lys",
+  "Mr. Shaw",
+  "Mrs. Shaw",
+  "Mrs. Andrews",
+  "Clarissa Franklin",
+  "Allie Jamison",
 ];
 
 interface CollectionBaseProps {
-  refFolge: FolgeWithCommunityRating;
-  searchEngine: SearchEngine<FolgeWithCommunityRating>;
+  refFolge: FolgeListItem;
+  searchEngine: SearchEngine<FolgeListItem>;
 }
 
 export async function FolgenCollections({
@@ -28,7 +34,7 @@ export async function FolgenCollections({
 }: {
   folge: FolgeWithCommunityRating;
 }) {
-  const folgen = await getAllFolgenWithCommunityRatings();
+  const folgen = await getFolgeListItems();
 
   const engine = await createSearchEngine(folgen);
 
@@ -38,7 +44,7 @@ export async function FolgenCollections({
 
   return (
     <>
-      <FolgenSpecialsCollection refFolge={folge} searchEngine={engine} />
+      <FolgenCollectionCollection refFolge={folge} searchEngine={engine} />
 
       {folgenSignificantRoles.map(({ role }) => (
         <RoleCollection
@@ -57,8 +63,40 @@ export async function FolgenCollections({
 /**
  * Filters out the reference Folge and limits to 4 items.
  */
-function filterCollection(folgen: FolgeWithCommunityRating[], refId: number) {
+function filterCollection(folgen: FolgeListItem[], refId: number) {
   return folgen.filter((f) => f.id !== refId).slice(0, 4);
+}
+
+async function FolgenCollectionCollection({
+  refFolge,
+  searchEngine,
+}: CollectionBaseProps) {
+  const collection = refFolge.collection;
+  if (collection === "serie") {
+    return null;
+  }
+
+  const { count, results } = await searchEngine.search({
+    filters: { collections: [collection] },
+  });
+  const searchParams = new URLSearchParams();
+  searchParams.set("collections", collection);
+
+  return (
+    <FolgenCollection
+      folgen={filterCollection(results, refFolge.id)}
+      showAllQuery={searchParams.toString()}
+      title={
+        <span className="text-neutral-200">
+          Weitere{" "}
+          <span className="font-bold text-white">
+            {collection.charAt(0).toUpperCase() + collection.slice(1)}
+          </span>
+        </span>
+      }
+      totalFolgenCount={count}
+    />
+  );
 }
 
 async function FolgenDecadeCollection({
@@ -97,35 +135,6 @@ async function FolgenDecadeCollection({
           <span className="font-bold text-white">
             {String(minYear)}er Jahren
           </span>
-        </span>
-      }
-      totalFolgenCount={count}
-    />
-  );
-}
-
-async function FolgenSpecialsCollection({
-  refFolge,
-  searchEngine,
-}: CollectionBaseProps) {
-  if (refFolge.collection !== "specials") {
-    return null;
-  }
-
-  const { count, results } = await searchEngine.search({
-    filters: { collections: ["specials"] },
-  });
-
-  const searchParams = new URLSearchParams();
-  searchParams.set("collections", "specials");
-
-  return (
-    <FolgenCollection
-      folgen={filterCollection(results, refFolge.id)}
-      showAllQuery={searchParams.toString()}
-      title={
-        <span className="text-neutral-200">
-          Weitere <span className="font-bold text-white">Specials</span>
         </span>
       }
       totalFolgenCount={count}

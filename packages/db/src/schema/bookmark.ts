@@ -1,6 +1,6 @@
-import { index, pgTable, primaryKey, text } from "drizzle-orm/pg-core";
+import { index, pgTable, primaryKey } from "drizzle-orm/pg-core";
 
-import { user } from "./auth";
+import { userId } from "./auth";
 import { createdAt, folgeId } from "./shared";
 
 export const bookmark = pgTable(
@@ -8,9 +8,7 @@ export const bookmark = pgTable(
   {
     createdAt,
     folgeId,
-    userId: text()
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+    userId,
   },
   (table) => [
     primaryKey({
