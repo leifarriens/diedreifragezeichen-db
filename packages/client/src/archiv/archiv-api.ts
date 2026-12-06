@@ -158,7 +158,9 @@ function isFolge(value: unknown): value is Folge {
     Number.isSafeInteger(value.id) &&
     typeof value.title === "string" &&
     isNullableInteger(value.number) &&
-    (value.collection === "serie" || value.collection === "specials") &&
+    (value.collection === "serie" ||
+      value.collection === "specials" ||
+      value.collection === "kurzgeschichten") &&
     isNullableString(value.description) &&
     isNullableString(value.releaseDate) &&
     isNullableInteger(value.totalDuration) &&
@@ -208,7 +210,10 @@ function isSearchOptions(value: unknown): value is SearchOptions {
     isStringArray(value.scriptAuthors) &&
     Array.isArray(value.collections) &&
     value.collections.every(
-      (collection) => collection === "serie" || collection === "specials",
+      (collection) =>
+        collection === "serie" ||
+        collection === "specials" ||
+        collection === "kurzgeschichten",
     )
   );
 }

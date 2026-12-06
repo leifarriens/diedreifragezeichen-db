@@ -6,7 +6,7 @@ import { ArchivApi, ArchivApiError } from "./index";
 
 const searchOptions: SearchOptions = {
   authors: ["Robert Arthur"],
-  collections: ["serie", "specials"],
+  collections: ["serie", "specials", "kurzgeschichten"],
   roles: ["Justus Jonas"],
   scriptAuthors: ["H. G. Francis"],
   speakers: ["Oliver Rohrbeck"],
@@ -55,6 +55,17 @@ describe("ArchivApi", () => {
 
   it("accepts empty lists", async () => {
     await expect(setup([]).api.getFolgen()).resolves.toEqual([]);
+  });
+
+  it("accepts Kurzgeschichten in episode responses", async () => {
+    const kurzgeschichte: Folge = {
+      ...folge,
+      collection: "kurzgeschichten",
+      number: null,
+    };
+    await expect(setup([kurzgeschichte]).api.getFolgen()).resolves.toEqual([
+      kurzgeschichte,
+    ]);
   });
 
   it("fetches and validates search options", async () => {

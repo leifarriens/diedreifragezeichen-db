@@ -60,7 +60,7 @@ test("GET /folgen returns the available Folgen in release-date order", async ({
       expect.objectContaining({
         id: expect.any(Number),
         title: expect.any(String),
-        collection: expect.stringMatching(/^(serie|specials)$/),
+        collection: expect.stringMatching(/^(serie|specials|kurzgeschichten)$/),
         streaming: expect.any(Object),
         authors: expect.any(Array),
         scriptAuthors: expect.any(Array),

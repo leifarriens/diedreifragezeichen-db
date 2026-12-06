@@ -4,8 +4,9 @@ package archive
 type Collection string
 
 const (
-	CollectionSerie    Collection = "serie"
-	CollectionSpecials Collection = "specials"
+	CollectionSerie           Collection = "serie"
+	CollectionSpecials        Collection = "specials"
+	CollectionKurzgeschichten Collection = "kurzgeschichten"
 )
 
 // Folge is one item returned by the archive API.

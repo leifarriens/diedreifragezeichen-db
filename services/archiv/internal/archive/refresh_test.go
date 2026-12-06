@@ -36,7 +36,7 @@ func TestRefreshDatabasePersistsValidatedSnapshotAndCheckTime(t *testing.T) {
 	for _, invalid := range []string{
 		"not a SQL dump",
 		`CREATE TABLE "alle" (id INTEGER);`, // Passes the initial table check but cannot load the API data.
-		testDatabaseSQL + ` DELETE FROM "serie"; DELETE FROM "spezial";`,
+		testDatabaseSQL + ` DELETE FROM "serie"; DELETE FROM "spezial"; DELETE FROM "kurzgeschichten";`,
 	} {
 		dump.Store(invalid)
 		if _, _, err := refreshDatabase(context.Background(), path, server.URL); err == nil {

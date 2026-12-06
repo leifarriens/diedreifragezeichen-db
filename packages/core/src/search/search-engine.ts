@@ -8,7 +8,7 @@ import {
 } from "@orama/orama";
 import { tokenizer as oramaTokenizer } from "@orama/orama/components";
 
-export type Collection = "serie" | "specials";
+export type Collection = "kurzgeschichten" | "serie" | "specials";
 
 export interface SearchableFolge {
   authors: string[];

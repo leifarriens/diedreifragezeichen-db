@@ -19,7 +19,7 @@ test("GET /search-options returns filter values and supports filtering and sorti
   });
   expect(
     options.collections.every((collection) =>
-      ["serie", "specials"].includes(collection),
+      ["serie", "specials", "kurzgeschichten"].includes(collection),
     ),
   ).toBe(true);
   for (const values of [

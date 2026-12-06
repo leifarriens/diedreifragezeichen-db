@@ -51,7 +51,7 @@ SELECT
 FROM "alleIDs" AS a
 JOIN "hörspiel" AS h USING ("hörspielID")
 LEFT JOIN "spezial" AS s ON s."hörspielID" = h."hörspielID"
-WHERE a."sammlung" IN ('serie', 'spezial')
+WHERE a."sammlung" IN ('serie', 'spezial', 'kurzgeschichten')
 ORDER BY
   CASE a."sammlung"
     WHEN 'serie' THEN 1
@@ -165,7 +165,7 @@ SELECT author."hörspielID", person."name"
 FROM "hörspielBuchautor" AS author
 JOIN person USING ("personID")
 JOIN "alleIDs" AS ids USING ("hörspielID")
-WHERE ids."sammlung" IN ('serie', 'spezial')
+WHERE ids."sammlung" IN ('serie', 'spezial', 'kurzgeschichten')
 ORDER BY author."hörspielID", author."personID"`)
 	if err != nil {
 		return fmt.Errorf("query authors: %w", err)
@@ -175,7 +175,7 @@ SELECT author."hörspielID", person."name"
 FROM "hörspielSkriptautor" AS author
 JOIN person USING ("personID")
 JOIN "alleIDs" AS ids USING ("hörspielID")
-WHERE ids."sammlung" IN ('serie', 'spezial')
+WHERE ids."sammlung" IN ('serie', 'spezial', 'kurzgeschichten')
 ORDER BY author."hörspielID", author."personID"`)
 	if err != nil {
 		return fmt.Errorf("query script authors: %w", err)
@@ -203,7 +203,7 @@ JOIN "rolle" AS character USING ("rolleID")
 JOIN "alleIDs" AS ids ON ids."hörspielID" = role."hörspielID"
 JOIN "spricht" AS speaker USING ("sprechrolleID")
 JOIN person USING ("personID")
-WHERE ids."sammlung" IN ('serie', 'spezial')
+WHERE ids."sammlung" IN ('serie', 'spezial', 'kurzgeschichten')
 ORDER BY role."hörspielID", role."position", speaker."position"`)
 	if err != nil {
 		return fmt.Errorf("query voice roles: %w", err)

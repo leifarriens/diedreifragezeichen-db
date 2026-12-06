@@ -16,7 +16,8 @@
  */
 export const CollectionSerie = "serie";
 export const CollectionSpecials = "specials";
-export type Collection = typeof CollectionSerie | typeof CollectionSpecials;
+export const CollectionKurzgeschichten = "kurzgeschichten";
+export type Collection = typeof CollectionSerie | typeof CollectionSpecials | typeof CollectionKurzgeschichten;
 /**
  * Folge is one item returned by the archive API.
  */

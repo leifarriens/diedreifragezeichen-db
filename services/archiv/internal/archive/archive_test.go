@@ -70,12 +70,12 @@ INSERT INTO "kurzgeschichten" VALUES (3);
 INSERT INTO "hörspielTeil" VALUES (5, 4, 1);
 INSERT INTO "track" VALUES (1, 1000), (2, 2000), (3, 400), (4, 600);
 INSERT INTO "kapitel" VALUES (1, 1, 1, NULL), (2, 1, 2, NULL), (3, 5, 1, NULL), (4, 5, 2, NULL);
-INSERT INTO "person" VALUES (1, 'Robert Arthur'), (2, 'William Arden'), (3, 'H. G. Francis'), (4, 'Oliver Rohrbeck'), (5, 'Peter Pasetti'), (6, 'Another Actor');
-INSERT INTO "rolle" VALUES (1, 'Justus Jonas'), (2, 'Hitchcock, Erzähler');
-INSERT INTO "hörspielBuchautor" VALUES (1, 1), (1, 2);
+INSERT INTO "person" VALUES (1, 'Robert Arthur'), (2, 'William Arden'), (3, 'H. G. Francis'), (4, 'Oliver Rohrbeck'), (5, 'Peter Pasetti'), (6, 'Another Actor'), (7, 'Kurzgeschichte Author'), (8, 'Kurzgeschichte Speaker');
+INSERT INTO "rolle" VALUES (1, 'Justus Jonas'), (2, 'Hitchcock, Erzähler'), (3, 'Kurzgeschichte Role');
+INSERT INTO "hörspielBuchautor" VALUES (1, 1), (1, 2), (3, 7);
 INSERT INTO "hörspielSkriptautor" VALUES (1, 3);
-INSERT INTO "sprechrolle" VALUES (1, 1, 1, 2), (2, 1, 2, 1);
-INSERT INTO "spricht" VALUES (1, 4, 1), (1, 6, 2), (2, 5, 1);
+INSERT INTO "sprechrolle" VALUES (1, 1, 1, 2), (2, 1, 2, 1), (3, 3, 3, 1);
+INSERT INTO "spricht" VALUES (1, 4, 1), (1, 6, 2), (2, 5, 1), (3, 8, 1);
 ALTER TABLE "hörspiel" ADD COLUMN "cover" INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE "hörspiel" ADD COLUMN "urlCoverApple" TEXT;
 ALTER TABLE "hörspiel" ADD COLUMN "urlCoverKosmos" TEXT;
@@ -95,8 +95,8 @@ func TestLoadFolgenMapsSelectedFields(t *testing.T) {
 	if err != nil {
 		t.Fatalf("load Folgen: %v", err)
 	}
-	if len(folgen) != 3 {
-		t.Fatalf("got %d Folgen, want 3 serie/specials entries", len(folgen))
+	if len(folgen) != 4 {
+		t.Fatalf("got %d Folgen, want 4 serie/specials/Kurzgeschichten entries", len(folgen))
 	}
 
 	mainFolge := folgen[0]
@@ -158,6 +158,13 @@ func TestLoadFolgenMapsSelectedFields(t *testing.T) {
 	}
 	if folgen[2].Cover == nil || *folgen[2].Cover != "https://cdn.example/kosmos4" {
 		t.Fatalf("expected Kosmos cover fallback after an empty Apple URL: %+v", folgen[2].Cover)
+	}
+	kurzgeschichte := folgen[3]
+	if kurzgeschichte.ID != 3 || kurzgeschichte.Collection != CollectionKurzgeschichten || kurzgeschichte.Number != nil {
+		t.Fatalf("unexpected Kurzgeschichte fields: %+v", kurzgeschichte)
+	}
+	if kurzgeschichte.Authors == nil || kurzgeschichte.ScriptAuthors == nil || kurzgeschichte.VoiceRoles == nil {
+		t.Fatalf("expected standard credit fields on Kurzgeschichte: %+v", kurzgeschichte)
 	}
 }
 
@@ -246,8 +253,8 @@ func TestHTTPHandlerServesNewContractAndDetail(t *testing.T) {
 	if err := json.Unmarshal(listResponse.Body.Bytes(), &items); err != nil {
 		t.Fatalf("decode list response as a JSON array: %v", err)
 	}
-	if len(items) != 3 {
-		t.Fatalf("got %d items, want 3 serie/specials entries", len(items))
+	if len(items) != 4 {
+		t.Fatalf("got %d items, want 4 serie/specials/Kurzgeschichten entries", len(items))
 	}
 	responseBody := listResponse.Body.String()
 	for _, field := range []string{
@@ -284,6 +291,36 @@ func TestHTTPHandlerServesNewContractAndDetail(t *testing.T) {
 	} {
 		if strings.Contains(responseBody, field) {
 			t.Errorf("response unexpectedly contains %s: %s", field, responseBody)
+		}
+	}
+
+	shortStoryResponse := httptest.NewRecorder()
+	handler.ServeHTTP(shortStoryResponse, httptest.NewRequest(http.MethodGet, "/folgen/3", nil))
+	if shortStoryResponse.Code != http.StatusOK {
+		t.Fatalf("Kurzgeschichte detail status = %d, want %d", shortStoryResponse.Code, http.StatusOK)
+	}
+	var listedShortStory Folge
+	for _, item := range items {
+		if item.ID == 3 {
+			listedShortStory = item
+		}
+	}
+	var detailedShortStory Folge
+	if err := json.Unmarshal(shortStoryResponse.Body.Bytes(), &detailedShortStory); err != nil {
+		t.Fatalf("decode Kurzgeschichte detail response: %v", err)
+	}
+	if !reflect.DeepEqual(detailedShortStory, listedShortStory) {
+		t.Fatalf("Kurzgeschichte detail = %+v, list item = %+v", detailedShortStory, listedShortStory)
+	}
+
+	searchOptionsResponse := httptest.NewRecorder()
+	handler.ServeHTTP(searchOptionsResponse, httptest.NewRequest(http.MethodGet, "/search-options", nil))
+	if searchOptionsResponse.Code != http.StatusOK {
+		t.Fatalf("search options status = %d, want %d", searchOptionsResponse.Code, http.StatusOK)
+	}
+	for _, value := range []string{"kurzgeschichten", "Kurzgeschichte Author", "Kurzgeschichte Role", "Kurzgeschichte Speaker"} {
+		if !strings.Contains(searchOptionsResponse.Body.String(), value) {
+			t.Errorf("search options missing %q: %s", value, searchOptionsResponse.Body.String())
 		}
 	}
 
@@ -397,6 +434,12 @@ func TestHTTPHandlerReturnsDistinctSearchOptionsForAvailableFolgen(t *testing.T)
 			ScriptAuthors: []string{"Hidden script author"},
 			VoiceRoles:    []VoiceRole{{Role: "Hidden role", Speaker: "Hidden speaker"}},
 		},
+		{
+			ID:         4,
+			Collection: CollectionKurzgeschichten,
+			Authors:    []string{"Kurzgeschichte author"},
+			VoiceRoles: []VoiceRole{{Role: "Kurzgeschichte role", Speaker: "Kurzgeschichte speaker"}},
+		},
 	}
 	handler := newHTTPHandlerWithClock(folgen, zerolog.New(io.Discard), func() time.Time {
 		return now
@@ -412,11 +455,11 @@ func TestHTTPHandlerReturnsDistinctSearchOptionsForAvailableFolgen(t *testing.T)
 		t.Fatalf("decode search options response: %v", err)
 	}
 	want := SearchOptions{
-		Speakers:      []string{"A speaker", "Zed speaker"},
-		Roles:         []string{"A role", "Zed role"},
-		Authors:       []string{"Ann", "Zed"},
+		Authors:       []string{"Ann", "Kurzgeschichte author", "Zed"},
 		ScriptAuthors: []string{"Alpha", "Writer"},
-		Collections:   []Collection{CollectionSerie, CollectionSpecials},
+		Collections:   []Collection{CollectionKurzgeschichten, CollectionSerie, CollectionSpecials},
+		Speakers:      []string{"A speaker", "Kurzgeschichte speaker", "Zed speaker"},
+		Roles:         []string{"A role", "Kurzgeschichte role", "Zed role"},
 	}
 	if !reflect.DeepEqual(options, want) {
 		t.Fatalf("search options = %+v, want %+v", options, want)
@@ -636,6 +679,7 @@ func TestHTTPHandlerHidesFolgenUntilOneDayAfterReleaseDate(t *testing.T) {
 		{ID: 2, ReleaseDate: &today},
 		{ID: 3, ReleaseDate: &tomorrow},
 		{ID: 4, ReleaseDate: nil},
+		{ID: 5, Collection: CollectionKurzgeschichten, ReleaseDate: &today, Authors: []string{"Hidden Kurzgeschichte author"}, VoiceRoles: []VoiceRole{{Role: "Hidden Kurzgeschichte role", Speaker: "Hidden Kurzgeschichte speaker"}}},
 	}
 	handler := newHTTPHandlerWithClock(folgen, zerolog.New(io.Discard), func() time.Time {
 		return now
@@ -658,12 +702,19 @@ func TestHTTPHandlerHidesFolgenUntilOneDayAfterReleaseDate(t *testing.T) {
 		{id: "1", wantStatus: http.StatusOK},
 		{id: "2", wantStatus: http.StatusNotFound},
 		{id: "3", wantStatus: http.StatusNotFound},
+		{id: "5", wantStatus: http.StatusNotFound},
 	} {
 		response := httptest.NewRecorder()
 		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/folgen/"+test.id, nil))
 		if response.Code != test.wantStatus {
 			t.Errorf("detail status for Folge %s = %d, want %d", test.id, response.Code, test.wantStatus)
 		}
+	}
+
+	optionsResponse := httptest.NewRecorder()
+	handler.ServeHTTP(optionsResponse, httptest.NewRequest(http.MethodGet, "/search-options", nil))
+	if strings.Contains(optionsResponse.Body.String(), "Hidden Kurzgeschichte") {
+		t.Fatalf("released-today Kurzgeschichte leaked into search options: %s", optionsResponse.Body.String())
 	}
 }
 

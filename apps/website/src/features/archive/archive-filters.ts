@@ -2,7 +2,7 @@ import type { Collection } from "@ddfdb/archiv/contracts";
 
 export const FIRST_RELEASE_YEAR = 1979;
 
-const COLLECTIONS: Collection[] = ["serie", "specials"];
+const COLLECTIONS: Collection[] = ["serie", "specials", "kurzgeschichten"];
 
 export interface ArchiveFilters {
   authors: string[];
@@ -71,7 +71,9 @@ export function writeArchiveFilters(
     else params.set(key, value);
   }
 
-  params.delete("specials");
+  for (const collection of COLLECTIONS) {
+    params.delete(collection);
+  }
   writeList(params, "collections", normalizeCollections(filters.collections));
   writeList(params, "authors", filters.authors);
   writeList(params, "roles", filters.roles);
@@ -82,7 +84,9 @@ export function writeArchiveFilters(
 }
 
 function isCollection(value: string): value is Collection {
-  return value === "serie" || value === "specials";
+  return (
+    value === "serie" || value === "specials" || value === "kurzgeschichten"
+  );
 }
 
 function normalizeCollections(values: string[]): Collection[] {
@@ -91,11 +95,16 @@ function normalizeCollections(values: string[]): Collection[] {
 }
 
 function readCollections(params: URLSearchParams): Collection[] {
-  if (!params.has("collections")) {
-    return params.get("specials") === "0" ? ["serie"] : [];
+  if (params.has("collections")) {
+    return normalizeCollections(params.getAll("collections"));
   }
 
-  return normalizeCollections(params.getAll("collections"));
+  const excluded = new Set(
+    COLLECTIONS.filter((collection) => params.get(collection) === "0"),
+  );
+  return excluded.size === 0
+    ? []
+    : COLLECTIONS.filter((collection) => !excluded.has(collection));
 }
 
 function readList(params: URLSearchParams, key: string): string[] {
