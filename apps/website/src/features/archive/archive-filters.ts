@@ -2,7 +2,11 @@ import type { Collection } from "@ddfdb/archiv/contracts";
 
 export const FIRST_RELEASE_YEAR = 1979;
 
-const COLLECTIONS: Collection[] = ["serie", "specials", "kurzgeschichten"];
+export const ARCHIVE_COLLECTIONS: readonly Collection[] = [
+  "serie",
+  "specials",
+  "kurzgeschichten",
+];
 
 export interface ArchiveFilters {
   authors: string[];
@@ -71,7 +75,7 @@ export function writeArchiveFilters(
     else params.set(key, value);
   }
 
-  for (const collection of COLLECTIONS) {
+  for (const collection of ARCHIVE_COLLECTIONS) {
     params.delete(collection);
   }
   writeList(params, "collections", normalizeCollections(filters.collections));
@@ -91,7 +95,7 @@ function isCollection(value: string): value is Collection {
 
 function normalizeCollections(values: string[]): Collection[] {
   const selected = new Set(values.filter(isCollection));
-  return COLLECTIONS.filter((collection) => selected.has(collection));
+  return ARCHIVE_COLLECTIONS.filter((collection) => selected.has(collection));
 }
 
 function readCollections(params: URLSearchParams): Collection[] {
@@ -100,11 +104,11 @@ function readCollections(params: URLSearchParams): Collection[] {
   }
 
   const excluded = new Set(
-    COLLECTIONS.filter((collection) => params.get(collection) === "0"),
+    ARCHIVE_COLLECTIONS.filter((collection) => params.get(collection) === "0"),
   );
   return excluded.size === 0
     ? []
-    : COLLECTIONS.filter((collection) => !excluded.has(collection));
+    : ARCHIVE_COLLECTIONS.filter((collection) => !excluded.has(collection));
 }
 
 function readList(params: URLSearchParams, key: string): string[] {

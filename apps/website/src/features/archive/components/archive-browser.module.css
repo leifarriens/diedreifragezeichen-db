@@ -1,3 +1,16 @@
+.collection {
+  display: grid;
+  gap: 1.25rem;
+
+  @media (min-width: 490px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (min-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
 .additional {
   display: grid;
   grid-template-columns: 1fr;

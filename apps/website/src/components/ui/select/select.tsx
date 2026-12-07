@@ -1,11 +1,8 @@
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 
-import {
-  CaretDownIcon,
-  CaretUpDownIcon,
-  CaretUpIcon,
-  CheckIcon,
-} from "@/components/icons";
+import { CaretDownIcon, CaretUpIcon, CheckIcon } from "@/components/icons";
+
+import { popupVariants } from "../shared/popup";
 
 export function Select<Value, Multiple extends boolean | undefined = false>({
   items,
@@ -19,35 +16,40 @@ export function Select<Value, Multiple extends boolean | undefined = false>({
 }): React.JSX.Element {
   return (
     <SelectPrimitive.Root items={items} {...rest}>
-      <div className="flex flex-col gap-1">
-        <SelectPrimitive.Label className="cursor-default text-sm font-bold text-neutral-950 dark:text-white">
+      <div className="flex max-w-md flex-col gap-1 text-sm leading-5 font-bold text-neutral-100">
+        <SelectPrimitive.Label className="cursor-default">
           {label}
         </SelectPrimitive.Label>
-        <SelectPrimitive.Trigger className="flex h-8 min-w-40 items-center justify-between gap-3 border border-neutral-950 bg-white pr-1 pl-2 text-sm leading-none font-normal whitespace-nowrap text-neutral-950 select-none hover:not-data-disabled:bg-neutral-100 active:not-data-disabled:bg-neutral-200 disabled:border-neutral-500 disabled:text-neutral-500 data-disabled:border-neutral-500 data-disabled:text-neutral-500 data-pressed:bg-neutral-100 dark:border-white dark:bg-neutral-950 dark:text-white dark:hover:not-data-disabled:bg-neutral-800 dark:active:not-data-disabled:bg-neutral-700 dark:data-disabled:border-neutral-400 dark:data-disabled:text-neutral-400 dark:data-pressed:bg-neutral-800">
+        <SelectPrimitive.Trigger className="flex min-h-10 w-full items-center justify-between gap-3 rounded-lg border border-neutral-400 bg-transparent px-2 text-sm leading-5 font-normal text-neutral-100 transition-colors hover:border-neutral-100 focus-visible:[outline:auto] data-disabled:border-neutral-500 data-disabled:text-neutral-400">
           <SelectPrimitive.Value
-            className="data-placeholder:text-neutral-500 dark:data-placeholder:text-neutral-400"
+            className="data-placeholder:text-neutral-400"
             placeholder={placeholder}
           />
-          <SelectPrimitive.Icon>
-            <CaretUpDownIcon />
+          <SelectPrimitive.Icon className="flex w-6 items-center justify-center text-neutral-300">
+            <CaretDownIcon />
           </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
       </div>
 
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Positioner className="z-10 select-none" sideOffset={4}>
-          <SelectPrimitive.Popup className="group min-w-[var(--anchor-width)] origin-[var(--transform-origin)] border border-neutral-950 bg-white bg-clip-padding text-neutral-950 shadow-[0.25rem_0.25rem_0] shadow-black/12 transition-[scale,opacity] duration-100 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 data-[side=none]:min-w-[calc(var(--anchor-width)+1.75rem)] data-[side=none]:translate-y-px data-[side=none]:data-ending-style:transition-none data-[side=none]:data-starting-style:scale-100 data-[side=none]:data-starting-style:opacity-100 data-[side=none]:data-starting-style:transition-none dark:border-white dark:bg-neutral-950 dark:text-white dark:shadow-none">
-            <SelectPrimitive.ScrollUpArrow className="top-0 z-[1] flex h-4 w-full cursor-default items-center justify-center bg-white text-center text-xs before:absolute before:left-0 before:h-full before:w-full before:content-[''] data-[side=none]:before:top-[-100%] dark:bg-neutral-950">
+        <SelectPrimitive.Positioner className="z-50 select-none" sideOffset={4}>
+          <SelectPrimitive.Popup
+            className={popupVariants({
+              className:
+                "w-[var(--anchor-width)] max-w-[var(--available-width)] origin-[var(--transform-origin)] transition-[scale,opacity] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+            })}
+          >
+            <SelectPrimitive.ScrollUpArrow className="top-0 z-[1] flex h-4 w-full cursor-default items-center justify-center bg-ddf-blue-950/50 text-center text-xs text-neutral-300 backdrop-blur-2xl before:absolute before:left-0 before:h-full before:w-full before:content-[''] data-[side=none]:before:top-[-100%]">
               <CaretUpIcon />
             </SelectPrimitive.ScrollUpArrow>
-            <SelectPrimitive.List className="relative max-h-[var(--available-height)] scroll-py-6 overflow-y-auto py-1">
+            <SelectPrimitive.List className="relative max-h-[min(22.5rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain p-1">
               {items.map(({ label, value }) => (
                 <SelectPrimitive.Item
-                  className="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 py-1.5 pr-4 pl-2.5 text-sm select-none data-highlighted:bg-neutral-950 data-highlighted:text-white dark:data-highlighted:bg-white dark:data-highlighted:text-neutral-950"
+                  className="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 rounded-lg p-2 text-sm leading-4 select-none data-highlighted:bg-ddf-blue-600 data-highlighted:text-white data-selected:bg-ddf-blue-700 data-selected:text-ddf-blue-100 data-selected:data-highlighted:bg-ddf-blue-600 data-selected:data-highlighted:text-white"
                   key={label}
                   value={value}
                 >
-                  <SelectPrimitive.ItemIndicator className="col-start-1">
+                  <SelectPrimitive.ItemIndicator className="col-start-1 text-ddf-blue-300">
                     <CheckIcon />
                   </SelectPrimitive.ItemIndicator>
                   <SelectPrimitive.ItemText className="col-start-2">
@@ -56,7 +58,7 @@ export function Select<Value, Multiple extends boolean | undefined = false>({
                 </SelectPrimitive.Item>
               ))}
             </SelectPrimitive.List>
-            <SelectPrimitive.ScrollDownArrow className="bottom-0 z-[1] flex h-4 w-full cursor-default items-center justify-center bg-white text-center text-xs before:absolute before:left-0 before:h-full before:w-full before:content-[''] data-[side=none]:before:bottom-[-100%] dark:bg-neutral-950">
+            <SelectPrimitive.ScrollDownArrow className="bottom-0 z-[1] flex h-4 w-full cursor-default items-center justify-center bg-ddf-blue-950/50 text-center text-xs text-neutral-300 backdrop-blur-2xl before:absolute before:left-0 before:h-full before:w-full before:content-[''] data-[side=none]:before:bottom-[-100%]">
               <CaretDownIcon />
             </SelectPrimitive.ScrollDownArrow>
           </SelectPrimitive.Popup>

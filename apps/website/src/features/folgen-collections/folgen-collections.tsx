@@ -1,7 +1,8 @@
 import type { FolgeListItem } from "@ddfdb/client";
 
-import { type FolgeWithCommunityRating, getReleaseYear } from "@ddfdb/core";
+import { type FolgeWithCommunityRating } from "@ddfdb/core";
 import { createSearchEngine, type SearchEngine } from "@ddfdb/core/search";
+import { capitalize, getDateYear } from "@ddfdb/core/utils";
 
 import { getFolgeListItems } from "@/server/queries/folgen";
 
@@ -38,7 +39,7 @@ export async function FolgenCollections({
 
   const engine = await createSearchEngine(folgen);
 
-  const folgenSignificantRoles = folge.voiceRoles.filter((v) =>
+  const folgeSignificantRoles = folge.voiceRoles.filter((v) =>
     SIGNIFICANT_ROLES.includes(v.role),
   );
 
@@ -46,7 +47,7 @@ export async function FolgenCollections({
     <>
       <FolgenCollectionCollection refFolge={folge} searchEngine={engine} />
 
-      {folgenSignificantRoles.map(({ role }) => (
+      {folgeSignificantRoles.map(({ role }) => (
         <RoleCollection
           key={role}
           refFolge={folge}
@@ -89,9 +90,7 @@ async function FolgenCollectionCollection({
       title={
         <span className="text-neutral-200">
           Weitere{" "}
-          <span className="font-bold text-white">
-            {collection.charAt(0).toUpperCase() + collection.slice(1)}
-          </span>
+          <span className="font-bold text-white">{capitalize(collection)}</span>
         </span>
       }
       totalFolgenCount={count}
@@ -107,7 +106,7 @@ async function FolgenDecadeCollection({
     return null;
   }
 
-  const folgeYear = getReleaseYear(refFolge.releaseDate) / 10;
+  const folgeYear = getDateYear(refFolge.releaseDate) / 10;
   const minYear = parseInt(String(folgeYear)) * 10;
   const maxYear = minYear + 9;
 

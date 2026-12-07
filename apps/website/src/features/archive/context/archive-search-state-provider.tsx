@@ -19,6 +19,7 @@ import {
 import type { ArchiveFilters } from "../archive-filters";
 
 import {
+  ARCHIVE_COLLECTIONS,
   FIRST_RELEASE_YEAR,
   readArchiveFilters,
   writeArchiveFilters,
@@ -230,8 +231,9 @@ function isEmptySearchState(state: SearchState, currentYear: number) {
     state.speakers.length === 0 &&
     state.term === "" &&
     (state.collections.length === 0 ||
-      (state.collections.includes("serie") &&
-        state.collections.includes("specials"))) &&
+      ARCHIVE_COLLECTIONS.every((collection) =>
+        state.collections.includes(collection),
+      )) &&
     state.yearRange.min === FIRST_RELEASE_YEAR &&
     state.yearRange.max === currentYear
   );

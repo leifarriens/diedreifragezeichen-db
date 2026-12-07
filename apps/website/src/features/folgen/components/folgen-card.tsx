@@ -2,16 +2,15 @@ import type { FolgenListItemWithUserData } from "@ddfdb/client";
 
 import { formatDate } from "@ddfdb/core/utils";
 import Link from "next/link";
-import { memo, useRef, useState } from "react";
-import { cn } from "tailwind-variants";
+import { memo, useRef } from "react";
 
+import { HoverCard } from "@/components/ui/card/hover-card";
 import { FolgenBookmarkButton } from "@/features/bookmarks/folgen-bookmark-button";
 import { FolgenListenedButton } from "@/features/listened/folgen-listened-button";
 import { FolgenRatingDisplay } from "@/features/ratings/components/folgen-rating-display";
 
 import { useIntersectionObserver } from "../hooks/use-intersection-observer";
 import { FolgenBackground } from "./folgen-artwork";
-import styles from "./folgen-card.module.css";
 import { FolgenCover, type FolgenCoverProps } from "./folgen-cover";
 
 export interface FolgenCardProps {
@@ -25,7 +24,6 @@ export const FolgenCard = memo(function FolgenGridItem({
 }: FolgenCardProps) {
   const ref = useRef<HTMLElement>(null);
   const isInView = useIntersectionObserver(ref);
-  const [showBackground, setShowBackground] = useState(false);
 
   const {
     artwork,
@@ -41,22 +39,21 @@ export const FolgenCard = memo(function FolgenGridItem({
   } = folge;
 
   const href = `/folge/${id.toString()}`;
-
-  const ariaLabel =
-    collection === "specials" ? `Special: ${title}` : `Folge: ${title}`;
+  const ariaLabel = `${getCollectionLabel(collection)} ${title}`;
+  const backgroundImageUrl = artwork ?? cover;
 
   return (
-    <article
-      className={cn(
-        styles.container,
-        "group relative w-full overflow-hidden rounded-xl transition-transform duration-150 ease-out hover:z-10 hover:scale-[1.2] hover:shadow-2xl",
-      )}
-      onFocusCapture={() => {
-        setShowBackground(true);
-      }}
-      onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") setShowBackground(true);
-      }}
+    <HoverCard
+      backgroundImage={
+        backgroundImageUrl && (
+          <FolgenBackground
+            className="aspect-square w-full"
+            fetchPriority="low"
+            imageUrl={backgroundImageUrl}
+            loading="eager"
+          />
+        )
+      }
       ref={ref}
     >
       <Link
@@ -115,37 +112,19 @@ export const FolgenCard = memo(function FolgenGridItem({
           </div>
         )}
       </div>
-
-      <Background imageUrl={artwork ?? cover} showImage={showBackground} />
-    </article>
+    </HoverCard>
   );
 });
 
-function Background({
-  imageUrl,
-  showImage,
-}: {
-  imageUrl: null | string;
-  showImage: boolean;
-}) {
-  return (
-    <>
-      {imageUrl && showImage && (
-        <div
-          className={cn(
-            styles.overlay,
-            "absolute inset-0 -z-10 opacity-0 transition-opacity duration-500 ease-out group-focus-within:opacity-100 group-hover:opacity-100",
-          )}
-        >
-          <FolgenBackground
-            className="aspect-square w-full"
-            fetchPriority="low"
-            imageUrl={imageUrl}
-            loading="eager"
-          />
-        </div>
-      )}
-      <div className="absolute inset-0 -z-20 bg-[#000e18] opacity-0 transition-opacity duration-150 ease-out group-focus-within:opacity-100 group-hover:opacity-100" />
-    </>
-  );
+function getCollectionLabel(
+  collection: FolgenListItemWithUserData["collection"],
+) {
+  switch (collection) {
+    case "kurzgeschichten":
+      return "Kurzgeschichte:";
+    case "specials":
+      return "Special:";
+    default:
+      return "Folge:";
+  }
 }

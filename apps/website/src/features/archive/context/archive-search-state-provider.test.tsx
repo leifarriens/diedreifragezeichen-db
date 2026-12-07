@@ -42,6 +42,7 @@ describe("ArchiveSearchStateProvider", () => {
     expect(screen.getByTestId("collections").textContent).toBe(
       '["serie","specials"]',
     );
+    expect(screen.getByTestId("is-empty").textContent).toBe("false");
 
     fireEvent.click(screen.getByRole("button", { name: "Select specials" }));
     expect(
@@ -53,12 +54,17 @@ describe("ArchiveSearchStateProvider", () => {
     expect(
       new URLSearchParams(window.location.search).getAll("collections"),
     ).toEqual(["serie", "specials"]);
+    expect(screen.getByTestId("is-empty").textContent).toBe("false");
+
+    fireEvent.click(screen.getByRole("button", { name: "Select all" }));
+    expect(screen.getByTestId("is-empty").textContent).toBe("true");
 
     window.history.replaceState(null, "", "/?collections=serie");
     act(() => {
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
     expect(screen.getByTestId("collections").textContent).toBe('["serie"]');
+    expect(screen.getByTestId("is-empty").textContent).toBe("false");
   });
 
   it("restores combobox filters from the URL and persists updates", () => {
@@ -110,6 +116,38 @@ describe("ArchiveSearchStateProvider", () => {
     ).toHaveProperty("value", "2016");
   });
 
+  it("resets all archive filters and removes them from the URL", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2025-06-15T12:00:00Z"));
+    window.history.replaceState(
+      null,
+      "",
+      "/?q=ghost&sort=oldest&yearFrom=2000&yearTo=2010&collections=serie&authors=Andr%C3%A9+Marx&roles=Hugenay&scriptAuthors=Andr%C3%A9+Minninger&speakers=Dorette+Hugo",
+    );
+
+    render(
+      <ArchiveSearchStateProvider currentYear={2025}>
+        <ResetArchiveState />
+      </ArchiveSearchStateProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset archive" }));
+
+    expect(window.location.search).toBe("");
+    expect(screen.getByTestId("archive-state").textContent).toBe(
+      JSON.stringify({
+        authors: [],
+        collections: [],
+        roles: [],
+        scriptAuthors: [],
+        sort: "newest",
+        speakers: [],
+        term: "",
+        yearRange: { max: 2025, min: 1979 },
+      }),
+    );
+  });
+
   it("refreshes the archive year at runtime", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
@@ -151,13 +189,14 @@ function ArchiveCriteriaSwitch() {
 }
 
 function CollectionFilters() {
-  const { state, updateState } = useArchiveSearchState();
+  const { isEmptySearchState, state, updateState } = useArchiveSearchState();
 
   return (
     <>
       <output data-testid="collections">
         {JSON.stringify(state.collections)}
       </output>
+      <output data-testid="is-empty">{isEmptySearchState.toString()}</output>
       <button
         onClick={() => {
           updateState({ collections: ["specials"] });
@@ -174,6 +213,16 @@ function CollectionFilters() {
       >
         Select both
       </button>
+      <button
+        onClick={() => {
+          updateState({
+            collections: ["serie", "specials", "kurzgeschichten"],
+          });
+        }}
+        type="button"
+      >
+        Select all
+      </button>
     </>
   );
 }
@@ -185,6 +234,19 @@ function CurrentYear() {
     <span>
       year {currentYear.toString()}; max {state.yearRange.max.toString()}
     </span>
+  );
+}
+
+function ResetArchiveState() {
+  const { resetState, state } = useArchiveSearchState();
+
+  return (
+    <>
+      <output data-testid="archive-state">{JSON.stringify(state)}</output>
+      <button onClick={resetState} type="button">
+        Reset archive
+      </button>
+    </>
   );
 }
 

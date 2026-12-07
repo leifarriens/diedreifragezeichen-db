@@ -6,6 +6,7 @@ import { useSyncExternalStore } from "react";
 import { cn } from "tailwind-variants";
 
 import { Button } from "@/components/ui/button/button";
+import { useArchiveSearchState } from "@/features/archive/context/archive-search-state-provider";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { GlobalSearchInput } from "@/features/global-search/components/global-search-input";
 
@@ -26,6 +27,7 @@ export function HeaderNav() {
   );
 
   const { isAuthenticated, isPending, session } = useAuth();
+  const { resetState } = useArchiveSearchState();
 
   const isLoginPage = pathname === "/login";
 
@@ -46,8 +48,9 @@ export function HeaderNav() {
           className="flex shrink-0 items-center gap-3 [grid-area:logo]"
           href="/"
           onClick={(event) => {
-            if (window.location.pathname === "/") {
+            if (pathname === "/") {
               event.preventDefault();
+              resetState();
               window.scroll({ behavior: "smooth", top: 0 });
             }
           }}

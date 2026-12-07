@@ -1,8 +1,9 @@
 import type { FolgenListItemWithUserData } from "@ddfdb/client";
 
+import styles from "@/components/ui/grid/grid.module.css";
+
 import { FolgenVisibilityProvider } from "../providers/folgen-visibility-provider";
 import { FolgenCard } from "./folgen-card";
-import styles from "./folgen-grid.module.css";
 
 interface FolgenGridProps {
   /** Number of covers to load eagerly before switching to lazy loading */
