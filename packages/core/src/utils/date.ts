@@ -12,8 +12,8 @@ dayjs.locale("de");
 
 export const DATE_FORMAT = "DD.MM.YYYY";
 
-export function formatDateOnly(date: Date | string): string {
-  return dayjs(date).format("YYYY-MM-DD");
+export function formatDate(date: Date | string, template = DATE_FORMAT) {
+  return dayjs(date).format(template);
 }
 
 export function formatDuration(ms: number): string {
@@ -40,16 +40,10 @@ export function formatRelativeTime(date: Date | string): string {
   return dayjs(date).fromNow();
 }
 
-export function formatReleaseDate(date: Date | string): string {
-  return dayjs(date).format(DATE_FORMAT);
-}
-
-export function getDateTimestamp(date: Date | null | string): number {
-  return date === null ? Number.NaN : dayjs(date).valueOf();
-}
-
 export function getDateYear(date: Date | string): number {
-  return dayjs(date).year();
+  return typeof date === "string"
+    ? Number(date.slice(0, 4))
+    : dayjs(date).year();
 }
 
 export function isDateBefore(
@@ -59,28 +53,10 @@ export function isDateBefore(
   return dayjs(date).isBefore(dayjs(other));
 }
 
-export function isDateWithinRange(
-  date: Date | string,
-  startDate: Date | null | string,
-  endDate: Date | null | string,
-): boolean {
-  const parsedDate = dayjs(date);
-
-  return (
-    parsedDate.isValid() &&
-    (startDate === null || parsedDate.isSameOrAfter(dayjs(startDate), "day")) &&
-    (endDate === null || parsedDate.isSameOrBefore(dayjs(endDate), "day"))
-  );
-}
-
-export function isReleasDateInThePast(date: Date | null | string): boolean {
+export function isDateInThePast(date: Date | null | string): boolean {
   if (!date) {
     return false;
   }
 
   return dayjs(date).isSameOrBefore(dayjs(), "day");
-}
-
-export function isValidDate(date: Date | string): boolean {
-  return dayjs(date).isValid();
 }

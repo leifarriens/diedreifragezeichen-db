@@ -1,11 +1,13 @@
 import {
   type FolgeWithCommunityRating,
   formatFolgenSubtitle,
-  formatRelativeTime,
-  formatReleaseDate,
-  isReleasDateInThePast,
 } from "@ddfdb/core";
 import { l } from "@ddfdb/core/labels";
+import {
+  formatDate,
+  formatRelativeTime,
+  isDateInThePast,
+} from "@ddfdb/core/utils";
 import { Link } from "expo-router";
 import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -40,7 +42,7 @@ export function FolgeDetails({ folge }: FolgeDetailsProps) {
   const { data: userBookmarks } = useUserBookmarks();
   const { data: userListened } = useUserListened();
 
-  const isReleased = isReleasDateInThePast(releaseDate);
+  const isReleased = isDateInThePast(releaseDate);
 
   return (
     <View>
@@ -60,7 +62,7 @@ export function FolgeDetails({ folge }: FolgeDetailsProps) {
         {releaseDate ? (
           <Text className="text-base text-neutral-300">
             {isReleased ? "Veröffentlicht am" : "Wird veröffentlicht am"}{" "}
-            {formatReleaseDate(releaseDate)} • {formatRelativeTime(releaseDate)}
+            {formatDate(releaseDate)} • {formatRelativeTime(releaseDate)}
           </Text>
         ) : null}
       </View>

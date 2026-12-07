@@ -1,14 +1,13 @@
 import {
   type AnySchema,
   create,
-  type DefaultTokenizer,
   insertMultiple,
   type SchemaTypes,
   search,
 } from "@orama/orama";
-import { tokenizer as oramaTokenizer } from "@orama/orama/components";
 
-import { getReleaseYear } from "../folge";
+import { getDateYear } from "../utils";
+import { createSubstringTokenizer } from "./tokenizer";
 
 export type Collection = "kurzgeschichten" | "serie" | "specials";
 
@@ -180,30 +179,6 @@ export async function createSearchEngine<T extends SearchableFolge>(
   };
 }
 
-/**
- * A tokenizer that generates all possible substrings of each token in the title property.
- */
-function createSubstringTokenizer(): DefaultTokenizer {
-  const tokenizer = oramaTokenizer.createTokenizer({ language: "german" });
-  const tokenize = tokenizer.tokenize;
-  tokenizer.tokenize = (raw, language, property, withCache) => {
-    const tokens = tokenize(raw, language, property, withCache);
-    if (property !== "title") {
-      return tokens;
-    }
-
-    const suffixes = new Set<string>();
-    for (const token of tokens) {
-      for (let index = 0; index < token.length; index++) {
-        suffixes.add(token.slice(index));
-      }
-    }
-    return [...suffixes];
-  };
-
-  return tokenizer;
-}
-
 function toSearchDocument(folge: SearchableFolge): SearchDocumentInput {
   return {
     ...(folge.communityRating !== null && {
@@ -219,7 +194,7 @@ function toSearchDocument(folge: SearchableFolge): SearchDocumentInput {
     speakers: folge.voiceRoles.map(({ speaker }) => speaker),
     title: folge.title,
     ...(folge.releaseDate !== null && {
-      releaseYear: getReleaseYear(folge.releaseDate),
+      releaseYear: getDateYear(folge.releaseDate),
     }),
   };
 }

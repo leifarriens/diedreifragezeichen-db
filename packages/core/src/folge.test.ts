@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  formatFolgenSubtitle,
-  getReleaseYear,
-  isAnniversaryFolge,
-} from "./folge";
+import { formatFolgenSubtitle, isAnniversaryFolge } from "./folge";
 
 describe("formatFolgenSubtitle", () => {
   it("should return the correct subtitle for a given number", () => {
@@ -13,15 +9,6 @@ describe("formatFolgenSubtitle", () => {
 
   it("should return the correct subtitle when no number is provided", () => {
     expect(formatFolgenSubtitle()).toBe("Die drei ???");
-  });
-});
-
-describe("getReleaseYear", () => {
-  it.each([
-    ["1979-10-30", 1979],
-    ["2005-09-10T00:00:00.000Z", 2005],
-  ])("returns the year from release date %s", (date, year) => {
-    expect(getReleaseYear(date)).toBe(year);
   });
 });
 

@@ -18,6 +18,11 @@
       "types": "./dist/search/index.d.ts",
       "import": "./src/search/index.ts",
       "default": "./src/search/index.ts"
+    },
+    "./utils": {
+      "types": "./dist/utils/index.d.ts",
+      "import": "./src/utils/index.ts",
+      "default": "./src/utils/index.ts"
     }
   },
   "scripts": {

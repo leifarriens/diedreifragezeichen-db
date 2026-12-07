@@ -1,7 +1,7 @@
 import type { FolgenListItemWithUserData } from "@ddfdb/client";
 
-import { formatReleaseDate } from "@ddfdb/core";
 import { formatFolgenSubtitle } from "@ddfdb/core";
+import { formatDate } from "@ddfdb/core/utils";
 import { Link } from "expo-router";
 import { memo } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -63,7 +63,7 @@ export const FolgenListItem = memo(function FolgenGridItem({
             {folge.releaseDate ? (
               <View>
                 <Text className="text-sm text-neutral-300">
-                  {formatReleaseDate(folge.releaseDate)}
+                  {formatDate(folge.releaseDate)}
                 </Text>
               </View>
             ) : null}
@@ -102,7 +102,7 @@ export const FolgenListItem = memo(function FolgenGridItem({
           </Text>
           <Text className="text-xl font-bold text-white">{folge.title}</Text>
           <Text className="text-sm text-neutral-300">
-            {folge.releaseDate ? formatReleaseDate(folge.releaseDate) : ""}
+            {folge.releaseDate ? formatDate(folge.releaseDate) : ""}
           </Text>
           <View className="mt-2 flex-row gap-x-4">
             <FolgenRatingDisplay

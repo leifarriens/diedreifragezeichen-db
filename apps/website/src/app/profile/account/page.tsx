@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { formatRelativeTime } from "@ddfdb/core";
 import { l } from "@ddfdb/core/labels";
+import { formatRelativeTime } from "@ddfdb/core/utils";
 import { Suspense } from "react";
 
 import { Card } from "@/components/ui/card";

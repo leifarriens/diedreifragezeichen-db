@@ -2,14 +2,14 @@ import type { Folge } from "@ddfdb/archiv/contracts";
 import type { Metadata } from "next";
 
 import { Separator } from "@base-ui/react/separator";
+import { type FolgeWithCommunityRating } from "@ddfdb/core";
+import { l } from "@ddfdb/core/labels";
 import {
-  type FolgeWithCommunityRating,
+  formatDate,
   formatDuration,
   formatRelativeTime,
-  formatReleaseDate,
-  isReleasDateInThePast,
-} from "@ddfdb/core";
-import { l } from "@ddfdb/core/labels";
+  isDateInThePast,
+} from "@ddfdb/core/utils";
 import {
   buildOptimizationUrl,
   type ImageSize,
@@ -150,7 +150,7 @@ async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
     weblink,
   } = folge;
 
-  const isReleased = isReleasDateInThePast(releaseDate);
+  const isReleased = isDateInThePast(releaseDate);
   const hasAuthors = authors.length > 0 || scriptAuthors.length > 0;
   const background = artwork ?? cover;
 
@@ -200,7 +200,7 @@ async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
                       {isReleased
                         ? "Veröffentlicht am"
                         : "Wird veröffentlicht am"}{" "}
-                      {formatReleaseDate(releaseDate)}
+                      {formatDate(releaseDate)}
                     </span>
                     <span className="md:hidden">{" • "}</span>
                     <span className="md:block">

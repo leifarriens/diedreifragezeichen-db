@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { formatRelativeTime } from "@ddfdb/core";
+import { formatRelativeTime } from "@ddfdb/core/utils";
 import Link from "next/link";
 import { Suspense } from "react";
 

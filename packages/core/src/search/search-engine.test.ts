@@ -97,6 +97,19 @@ describe("createSearchEngine", () => {
     expect(result).toEqual({ count: 1, results: [folgen[1]] });
   });
 
+  it("filters release timestamps by their written calendar year", async () => {
+    const folge = createTestFolge({
+      releaseDate: "2023-12-31T23:00:00-02:00",
+    });
+    const searchEngine = await createSearchEngine([folge]);
+
+    const result = await searchEngine.search({
+      filters: { yearRange: { max: 2023, min: 2023 } },
+    });
+
+    expect(result.results).toEqual([folge]);
+  });
+
   it("preserves prefix-only matching for numbers and release dates", async () => {
     const folge = createTestFolge({
       number: 123,

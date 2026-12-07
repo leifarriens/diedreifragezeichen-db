@@ -1,6 +1,6 @@
 import type { FolgenListItemWithUserData } from "@ddfdb/client";
 
-import { formatReleaseDate } from "@ddfdb/core";
+import { formatDate } from "@ddfdb/core/utils";
 import Link from "next/link";
 import { memo, useRef, useState } from "react";
 import { cn } from "tailwind-variants";
@@ -84,7 +84,7 @@ export const FolgenCard = memo(function FolgenGridItem({
 
           {releaseDate && (
             <div className="text-xs font-extralight text-neutral-200">
-              {formatReleaseDate(releaseDate)}
+              {formatDate(releaseDate)}
             </div>
           )}
         </div>
