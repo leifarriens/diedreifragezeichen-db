@@ -44,7 +44,10 @@ export function ArchiveBrowser({
     <Wrapper>
       <h1 className="mb-6 text-3xl font-semibold">Archiv</h1>
 
-      <section aria-label="Archivfilter" className="mb-8 space-y-8">
+      <section
+        aria-label="Archivfilter"
+        className="mb-8 space-y-3 lg:space-y-8"
+      >
         <ArchiveBrowserSearchCriteria
           availableOptions={availableOptions}
           currentYear={currentYear}

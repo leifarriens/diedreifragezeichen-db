@@ -7,7 +7,7 @@ import { tv, type VariantProps } from "tailwind-variants";
 import { LoadingIndicator } from "../loading-indicator/loading-indicator";
 
 export const buttonVariants = tv({
-  base: "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 px-6 py-2 text-base font-semibold transition-colors disabled:opacity-50",
+  base: "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 px-6 py-2 text-base font-semibold text-neutral-200 transition-colors disabled:opacity-50",
   defaultVariants: {
     intent: "default",
   },
@@ -16,7 +16,7 @@ export const buttonVariants = tv({
       danger:
         "border-ddf-red-500 bg-ddf-red-500 text-white hover:not-disabled:border-ddf-red-400 hover:not-disabled:bg-ddf-red-400",
       default:
-        "border-neutral-100 hover:not-disabled:bg-neutral-100 hover:not-disabled:text-black",
+        "border-neutral-200 hover:not-disabled:bg-neutral-100 hover:not-disabled:text-black",
       primary:
         "border-ddf-blue-500 bg-ddf-blue-500 text-white hover:not-disabled:border-ddf-blue-400 hover:not-disabled:bg-ddf-blue-400",
     },
