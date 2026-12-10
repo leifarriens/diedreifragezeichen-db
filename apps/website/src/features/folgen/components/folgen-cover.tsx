@@ -6,7 +6,7 @@ import { cn } from "tailwind-variants";
 import {
   OptimizedImage,
   type OptimizedImageProps,
-} from "../../../components/ui/optimized-image";
+} from "@/components/ui/optimized-image";
 
 export interface FolgenCoverProps extends Omit<
   OptimizedImageProps,

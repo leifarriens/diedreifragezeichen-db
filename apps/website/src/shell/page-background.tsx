@@ -1,6 +1,6 @@
 import { cn } from "tailwind-variants";
 
-import { FolgenBackground } from "../features/folgen/components/folgen-artwork";
+import { FolgenArtworkBackground } from "../features/folgen/components/folgen-artwork-background";
 
 interface PageBackgroundProps {
   animate?: boolean;
@@ -23,7 +23,7 @@ export function PageBackground({
         className,
       )}
     >
-      <FolgenBackground
+      <FolgenArtworkBackground
         className="h-full w-full object-cover object-center"
         imageUrl={imageUrl}
         loading="eager"

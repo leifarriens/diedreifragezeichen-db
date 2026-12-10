@@ -10,7 +10,7 @@ import { FolgenListenedButton } from "@/features/listened/folgen-listened-button
 import { FolgenRatingDisplay } from "@/features/ratings/components/folgen-rating-display";
 
 import { useIntersectionObserver } from "../hooks/use-intersection-observer";
-import { FolgenBackground } from "./folgen-artwork";
+import { FolgenArtworkBackground } from "./folgen-artwork-background";
 import { FolgenCover, type FolgenCoverProps } from "./folgen-cover";
 
 export interface FolgenCardProps {
@@ -46,11 +46,10 @@ export const FolgenCard = memo(function FolgenGridItem({
     <HoverCard
       backgroundImage={
         backgroundImageUrl && (
-          <FolgenBackground
+          <FolgenArtworkBackground
             className="aspect-square w-full"
             fetchPriority="low"
             imageUrl={backgroundImageUrl}
-            loading="eager"
           />
         )
       }

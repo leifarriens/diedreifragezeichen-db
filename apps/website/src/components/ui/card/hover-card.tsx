@@ -1,10 +1,7 @@
-"use client";
-
 import {
   type ComponentProps,
   type PropsWithChildren,
   type ReactNode,
-  useState,
 } from "react";
 import { cn } from "tailwind-variants";
 
@@ -18,12 +15,8 @@ export function HoverCard({
   backgroundImage,
   children,
   className,
-  onFocusCapture,
-  onPointerEnter,
   ...rest
 }: HoverCardProps) {
-  const [showBackground, setShowBackground] = useState(false);
-
   return (
     <article
       className={cn(
@@ -31,20 +24,10 @@ export function HoverCard({
         "group relative w-full overflow-hidden rounded-xl transition-transform duration-150 ease-out hover:z-10 hover:scale-[1.2] hover:shadow-2xl",
         className,
       )}
-      onFocusCapture={(e) => {
-        setShowBackground(true);
-        onFocusCapture?.(e);
-      }}
-      onPointerEnter={(e) => {
-        if (e.pointerType === "mouse") setShowBackground(true);
-        onPointerEnter?.(e);
-      }}
       {...rest}
     >
       {children}
-      <HoverCardBackground>
-        {backgroundImage && showBackground ? backgroundImage : null}
-      </HoverCardBackground>
+      <HoverCardBackground>{backgroundImage ?? null}</HoverCardBackground>
     </article>
   );
 }

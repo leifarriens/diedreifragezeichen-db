@@ -1,7 +1,7 @@
 import {
   OptimizedImage,
   type OptimizedImageProps,
-} from "../../../components/ui/optimized-image";
+} from "@/components/ui/optimized-image";
 
 interface FolgenBackgroundProps extends Omit<
   OptimizedImageProps,
@@ -10,7 +10,7 @@ interface FolgenBackgroundProps extends Omit<
   imageUrl: string;
 }
 
-export function FolgenBackground({
+export function FolgenArtworkBackground({
   imageUrl,
   loading = "lazy",
   ...rest

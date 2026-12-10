@@ -11,8 +11,8 @@ vi.mock("../hooks/use-intersection-observer", () => ({
   useIntersectionObserver: () => false,
 }));
 vi.mock("./folgen-cover", () => ({ FolgenCover: () => <div>Cover</div> }));
-vi.mock("./folgen-artwork", () => ({
-  FolgenBackground: ({
+vi.mock("./folgen-artwork-background", () => ({
+  FolgenArtworkBackground: ({
     imageUrl,
     loading,
   }: {
@@ -66,26 +66,27 @@ afterEach(() => {
 });
 
 describe("FolgenCard background", () => {
-  it("loads on mouse hover and remains mounted after leaving", () => {
+  it("renders the background and keeps it mounted after mouse entry", () => {
     render(<FolgenCard coverLoading="lazy" folge={folge} />);
     const card = screen.getByRole("article");
-    expect(screen.queryByTestId("background")).toBeNull();
-
-    fireEvent.pointerOver(card, { pointerType: "mouse" });
     const background = screen.getByTestId("background");
     expect(background.getAttribute("data-url")).toBe(folge.artwork);
-    expect(background.getAttribute("data-loading")).toBe("eager");
+
+    fireEvent.pointerOver(card, { pointerType: "mouse" });
+    expect(screen.getByTestId("background")).toBe(background);
 
     fireEvent.pointerOut(card, { pointerType: "mouse" });
     expect(screen.getByTestId("background")).toBe(background);
   });
 
-  it("does not load on touch pointer entry", () => {
+  it("keeps the background mounted on touch pointer entry", () => {
     render(<FolgenCard coverLoading="lazy" folge={folge} />);
+    const background = screen.getByTestId("background");
+
     fireEvent.pointerOver(screen.getByRole("article"), {
       pointerType: "touch",
     });
-    expect(screen.queryByTestId("background")).toBeNull();
+    expect(screen.getByTestId("background")).toBe(background);
   });
 
   it("loads the cover as a fallback on keyboard focus", () => {
