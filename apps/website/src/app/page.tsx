@@ -19,7 +19,7 @@ export default async function HomePage() {
     getAllFolgenSearchOptions(),
   ]);
 
-  const backgroundArtwork = folgen[0]?.artwork;
+  const backgroundArtwork = folgen.find((f) => f.artwork)?.artwork;
 
   return (
     <>

@@ -1,3 +1,31 @@
+export function ArrowCounterClockwise(props: React.ComponentProps<"svg">) {
+  return (
+    <svg
+      fill="none"
+      height="16"
+      stroke="currentColor"
+      viewBox="0 0 256 256"
+      width="16"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+      style={{ display: "block", ...props.style }}
+    >
+      <polyline
+        points="24 56 24 104 72 104"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="24"
+      />
+      <path
+        d="M67.59,192A88,88,0,1,0,65.77,65.77L24,104"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="24"
+      />
+    </svg>
+  );
+}
+
 export function CaretDownIcon(props: React.ComponentProps<"svg">) {
   return (
     <svg

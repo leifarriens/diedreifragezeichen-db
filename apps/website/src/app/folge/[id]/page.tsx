@@ -210,7 +210,7 @@ async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
                 )}
               </div>
 
-              <div className="mt-6 flex items-center gap-x-4 max-md:justify-center">
+              <div className="mt-6 flex items-center gap-x-2 max-md:justify-center">
                 <FolgenBookmarkButtonForFolge
                   folgeId={folge.id}
                   folgeTitle={folge.title}

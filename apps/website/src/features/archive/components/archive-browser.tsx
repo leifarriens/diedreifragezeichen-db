@@ -10,6 +10,7 @@ import { useHydrateFolgenWithUserData } from "@/features/folgen/use-hydrate-folg
 
 import { useArchiveSearchState } from "../context/archive-search-state-provider";
 import { ArchiveBrowserSearchCriteria } from "./archive-browser-search-criteria";
+import { ResetFilterButton } from "./reset-filter-button";
 
 interface ArchiveBrowserProps {
   availableOptions: SearchOptions;
@@ -65,17 +66,7 @@ export function ArchiveBrowser({
               <span className="text-slate-400"> inklusive Specials</span>
             )}
           </p>
-          {!isEmptySearchState && (
-            <button
-              className="cursor-pointer text-sm font-medium text-sky-300 transition hover:text-sky-200"
-              onClick={() => {
-                resetState();
-              }}
-              type="button"
-            >
-              Suche zurücksetzen
-            </button>
-          )}
+          {!isEmptySearchState && <ResetFilterButton onPress={resetState} />}
         </div>
       </section>
 
@@ -86,6 +77,17 @@ export function ArchiveBrowser({
         }}
         folgen={displayedFolgen}
       />
+
+      {!isEmptySearchState && (
+        <div className="mt-12 flex justify-center">
+          <ResetFilterButton
+            onPress={() => {
+              resetState();
+              window.scroll({ behavior: "smooth", top: 0 });
+            }}
+          />
+        </div>
+      )}
     </Wrapper>
   );
 }

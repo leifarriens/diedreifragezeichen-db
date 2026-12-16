@@ -9,6 +9,7 @@ export const l = {
     REMOVE_BOOKMARK: "Lesezeichen entfernen",
   },
   ARCHIVE: {
+    FILTER_RESET: "Filter zurücksetzen",
     SEARCH_LABEL: "Folgen Archiv durchsuchen",
     SEARCH_PLACEHOLDER: "Name, Nummer oder Erscheinungsjahr",
     SORTING: {
