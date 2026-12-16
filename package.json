@@ -22,12 +22,12 @@
     "turbo": "turbo"
   },
   "devDependencies": {
-    "@turbo/gen": "^2.11.13",
+    "@turbo/gen": "^2.11.14",
     "@types/node": "catalog:",
-    "knip": "^6.51.0",
-    "prettier": "^3.10.2",
+    "knip": "^6.56.0",
+    "prettier": "^3.10.3",
     "sherif": "^1.13.0",
-    "turbo": "^2.11.13"
+    "turbo": "^2.11.14"
   },
   "author": "Leif Arriens",
   "license": "MIT",
@@ -36,5 +36,5 @@
       "non-existant-packages"
     ]
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.29.0"
 }

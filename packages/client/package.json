@@ -33,11 +33,11 @@
     "@ddfdb/archiv": "workspace:*",
     "@ddfdb/core": "workspace:*",
     "@ddfdb/user-api": "workspace:*",
-    "@tanstack/react-query": "5.108.4",
-    "@trpc/client": "^11.36.2",
-    "@trpc/server": "^11.36.2",
-    "@trpc/tanstack-react-query": "^11.36.2",
-    "better-auth": "^1.7.29",
+    "@tanstack/react-query": "5.108.7",
+    "@trpc/client": "^11.36.15",
+    "@trpc/server": "^11.36.15",
+    "@trpc/tanstack-react-query": "^11.36.15",
+    "better-auth": "^1.7.30",
     "react": "19.3.0"
   },
   "devDependencies": {

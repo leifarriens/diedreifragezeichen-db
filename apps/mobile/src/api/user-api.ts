@@ -1,6 +1,6 @@
 import type { AppRouter } from "@ddfdb/user-api";
 
-import { createTRPCClient, httpBatchLink } from "@trpc/client";
+import { createTRPCClient, httpBatchLink, routerType } from "@trpc/client";
 import { createTRPCContext } from "@trpc/tanstack-react-query";
 
 import { authClient } from "@/features/auth/auth-client";
@@ -15,7 +15,7 @@ const baseUrl = configuredBaseUrl;
 
 export const { TRPCProvider, useTRPC } = createTRPCContext<AppRouter>();
 
-export const trpcClient = createTRPCClient<AppRouter>({
+export const trpcClient = createTRPCClient({
   links: [
     httpBatchLink({
       async headers() {
@@ -25,4 +25,5 @@ export const trpcClient = createTRPCClient<AppRouter>({
       url: `${baseUrl.replace(/\/+$/, "")}/api/trpc`,
     }),
   ],
+  router: routerType<AppRouter>(),
 });
