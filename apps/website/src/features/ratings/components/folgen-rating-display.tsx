@@ -17,21 +17,21 @@ const rating = tv({
     size: "sm",
   },
   slots: {
-    container: "h-16 w-fit",
+    base: "h-16 w-fit",
     iconContainer: "gap-x-1",
   },
   variants: {
     size: {
       lg: {
-        container: "h-12",
+        base: "h-12",
         iconContainer: "gap-x-[2px] px-[1px] py-[1px]",
       },
       sm: {
-        container: "h-5",
+        base: "h-5",
         iconContainer: "gap-x-[1px] py-[1px]",
       },
       xl: {
-        container: "h-16",
+        base: "h-16",
         iconContainer: "gap-x-1 px-[2px] py-[1px]",
       },
     },
@@ -59,57 +59,55 @@ export function FolgenRatingDisplay({
   const gradientId = useId().replaceAll(":", "");
   const placeholderOpacity = 0.5;
 
-  const { container, iconContainer } = rating({
+  const { base, iconContainer } = rating({
     size,
   });
 
   return (
-    <div className={className}>
-      <div
-        aria-label={getAriaLabel(type, folgenTitle, value)}
-        className={container()}
-        role="img"
-      >
-        <div className={cn("flex h-full items-center", iconContainer())}>
-          {Array.from({ length: MAX_RATING }).map((_, index) => {
-            const isRated = index < filledCount;
-            const isPartial =
-              isRated &&
-              index === filledCount - 1 &&
-              value !== null &&
-              value % 1 !== 0;
-            const iconGradientId = `${gradientId}-${index.toString()}`;
+    <div
+      aria-label={getAriaLabel(type, folgenTitle, value)}
+      className={base({ className })}
+      role="img"
+    >
+      <div className={cn("flex h-full items-center", iconContainer())}>
+        {Array.from({ length: MAX_RATING }).map((_, index) => {
+          const isRated = index < filledCount;
+          const isPartial =
+            isRated &&
+            index === filledCount - 1 &&
+            value !== null &&
+            value % 1 !== 0;
+          const iconGradientId = `${gradientId}-${index.toString()}`;
 
-            return (
-              <QSvg
-                className="h-full w-auto"
-                color={isRated ? colors[type][index] : "#ffffff"}
-                fill={isPartial ? `url(#${iconGradientId})` : undefined}
-                key={`q-${index.toString()}`}
-                shapeRendering="geometricPrecision"
-                style={{ opacity: isRated ? 1 : placeholderOpacity }}
-              >
-                {isPartial && (
-                  <defs>
-                    <linearGradient id={iconGradientId} x1="0%" x2="100%">
-                      <stop offset="50%" stopColor={colors[type][index]} />
-                      <stop
-                        offset="50%"
-                        stopColor="#ffffff"
-                        stopOpacity={placeholderOpacity}
-                      />
-                      <stop
-                        offset="100%"
-                        stopColor="#ffffff"
-                        stopOpacity={placeholderOpacity}
-                      />
-                    </linearGradient>
-                  </defs>
-                )}
-              </QSvg>
-            );
-          })}
-        </div>
+          return (
+            <QSvg
+              className="h-full w-auto"
+              color={isRated ? colors[type][index] : "#ffffff"}
+              fill={isPartial ? `url(#${iconGradientId})` : undefined}
+              key={`q-${index.toString()}`}
+              shapeRendering="geometricPrecision"
+              style={{ opacity: isRated ? 1 : placeholderOpacity }}
+            >
+              {isPartial && (
+                <defs>
+                  <linearGradient id={iconGradientId} x1="0%" x2="100%">
+                    <stop offset="50%" stopColor={colors[type][index]} />
+                    <stop
+                      offset="50%"
+                      stopColor="#ffffff"
+                      stopOpacity={placeholderOpacity}
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor="#ffffff"
+                      stopOpacity={placeholderOpacity}
+                    />
+                  </linearGradient>
+                </defs>
+              )}
+            </QSvg>
+          );
+        })}
       </div>
     </div>
   );

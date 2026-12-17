@@ -5,7 +5,7 @@ import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { UseTRPC } from "../../types";
+import type { UseTRPC } from "../../trpc";
 
 export interface BookmarkHooks {
   useUpdateFolgenBookmark: () => {

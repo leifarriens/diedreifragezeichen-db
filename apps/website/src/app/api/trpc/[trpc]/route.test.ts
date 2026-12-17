@@ -11,6 +11,7 @@ const { createTRPCContext, fetchRequestHandler, getSession } = vi.hoisted(
 vi.mock("@ddfdb/user-api", () => ({ appRouter: {}, createTRPCContext }));
 vi.mock("@trpc/server/adapters/fetch", () => ({ fetchRequestHandler }));
 vi.mock("@/server/auth", () => ({ auth: { api: { getSession } } }));
+vi.mock("@/server/queries/folgen", () => ({ folgeExists: vi.fn() }));
 vi.mock("@/server/repositories/bookmark/bookmark.repository", () => ({
   bookmarkRepository: {},
 }));

@@ -94,7 +94,7 @@ describe("createSearchEngine", () => {
       term: "mond",
     });
 
-    expect(result).toEqual({ count: 1, results: [folgen[1]] });
+    expect(result).toEqual({ count: 2, results: [folgen[1]] });
   });
 
   it("filters release timestamps by their written calendar year", async () => {

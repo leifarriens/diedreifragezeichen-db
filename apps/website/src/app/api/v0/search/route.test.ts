@@ -1,9 +1,21 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { searchFolgen } = vi.hoisted(() => ({ searchFolgen: vi.fn() }));
+const { getAllFolgenWithCommunityRatings, searchFolgen } = vi.hoisted(() => ({
+  getAllFolgenWithCommunityRatings: vi.fn(),
+  searchFolgen: vi.fn<
+    (term: string) => Promise<{ cover: null | string; id: number; number: number; title: string }[]>
+  >(),
+}));
 
-vi.mock("@/server/queries/search", () => ({ searchFolgen }));
+vi.mock("@/server/queries/folgen", () => ({ getAllFolgenWithCommunityRatings }));
+vi.mock("@ddfdb/core/search", () => ({
+  createSearchEngine: vi.fn(() => ({
+    search: async ({ term }: { term: string }) => ({
+      results: await searchFolgen(term),
+    }),
+  })),
+}));
 
 import { GET } from "./route";
 

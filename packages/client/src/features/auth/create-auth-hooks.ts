@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 
 interface AuthResult {
   error: null | { message?: string | undefined };
@@ -83,6 +84,48 @@ export function createAuthHooks<
     return { otpRequestMutation, otpSigninMutation };
   }
 
+  function useLoginFlow(onSuccess: () => void) {
+    const [email, setEmail] = useState("");
+    const [otp, setOtp] = useState("");
+    const [otpSentAt, setOtpSentAt] = useState<null | number>(null);
+    const { otpRequestMutation, otpSigninMutation } = useSignIn();
+
+    function handleOtpComplete(code: string) {
+      otpSigninMutation.mutate(
+        { email, otp: code },
+        { onError: () => { setOtp(""); }, onSuccess },
+      );
+    }
+
+    function handleUseDifferentEmail() {
+      setEmail("");
+      setOtp("");
+      setOtpSentAt(null);
+      otpRequestMutation.reset();
+      otpSigninMutation.reset();
+    }
+
+    function handleResendOtp() {
+      otpRequestMutation.mutate(
+        { email },
+        { onSuccess: () => { setOtpSentAt(Date.now()); } },
+      );
+    }
+
+    return {
+      email,
+      error: otpRequestMutation.error?.message ?? otpSigninMutation.error?.message,
+      handleOtpComplete,
+      handleResendOtp,
+      handleUseDifferentEmail,
+      isPending: otpRequestMutation.isPending || otpSigninMutation.isPending,
+      otp,
+      otpSentAt,
+      setEmail,
+      setOtp,
+    };
+  }
+
   function useSignOut() {
     const queryClient = useQueryClient();
 
@@ -119,5 +162,5 @@ export function createAuthHooks<
     return deleteAccountMutation;
   }
 
-  return { useDeleteAccount, useSignIn, useSignOut };
+  return { useDeleteAccount, useLoginFlow, useSignIn, useSignOut };
 }

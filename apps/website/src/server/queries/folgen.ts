@@ -12,6 +12,15 @@ import { archivApi } from "../archiv-api";
 import { profile } from "./cache";
 import { getAllCommunityRatings } from "./ratings";
 
+export async function folgeExists(folgeId: number): Promise<boolean> {
+  "use cache";
+
+  cacheLife(profile);
+
+  const folgen = await archivApi.getFolgen();
+  return folgen.some((folge) => folge.id === folgeId);
+}
+
 export async function getAllFolgenWithCommunityRatings(): Promise<
   FolgeWithCommunityRating[]
 > {

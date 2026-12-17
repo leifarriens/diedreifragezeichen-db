@@ -2,7 +2,7 @@ import { createAuthHooks } from "@ddfdb/client";
 
 import { authClient } from "../auth-client";
 
-export const { useDeleteAccount, useSignIn, useSignOut } =
+export const { useDeleteAccount, useLoginFlow, useSignIn, useSignOut } =
   createAuthHooks(authClient);
 
 export function useAuth() {

@@ -1,62 +1,31 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 
 import { UIButton } from "@/components/ui/button";
 import { DdfColors } from "@/Theme";
 
-import { useSignIn } from "../hooks/use-auth";
+import { useLoginFlow } from "../hooks/use-auth";
 import { OtpCodeInput } from "./otp-code-input";
 import { ResendOtpButton } from "./resend-otp-button";
 
 export function LoginForm() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [otp, setOtp] = useState("");
-  const [otpSentAt, setOtpSentAt] = useState<null | number>(null);
+  const {
+    email,
+    error,
+    handleOtpComplete,
+    handleResendOtp,
+    handleUseDifferentEmail,
+    isPending,
+    otp,
+    otpSentAt,
+    setEmail,
+    setOtp,
+  } = useLoginFlow(() => {
+    router.replace("/");
+  });
 
-  const { otpRequestMutation, otpSigninMutation } = useSignIn();
-
-  function handleEmailSubmit() {
-    handleResendOtp();
-  }
-
-  function handleOtpComplete(code: string) {
-    otpSigninMutation.mutate(
-      { email, otp: code },
-      {
-        onError() {
-          setOtp("");
-        },
-        onSuccess() {
-          router.replace("/");
-        },
-      },
-    );
-  }
-
-  function handleUseDifferentEmail() {
-    setEmail("");
-    setOtp("");
-    setOtpSentAt(null);
-    otpRequestMutation.reset();
-    otpSigninMutation.reset();
-  }
-
-  function handleResendOtp() {
-    otpRequestMutation.mutate(
-      { email },
-      {
-        onSuccess: () => {
-          setOtpSentAt(Date.now());
-        },
-      },
-    );
-  }
-
-  const isPending = otpRequestMutation.isPending || otpSigninMutation.isPending;
-  const error =
-    otpRequestMutation.error?.message ?? otpSigninMutation.error?.message;
+  const handleEmailSubmit = handleResendOtp;
 
   if (otpSentAt === null) {
     return (

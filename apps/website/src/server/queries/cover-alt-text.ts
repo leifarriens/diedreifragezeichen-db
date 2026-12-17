@@ -5,7 +5,7 @@ const altTextByFolgeId = new Map<number, string>(
   generatedAltTexts.map(({ alt, id }) => [id, alt] as const),
 );
 
-export function getGeneratedCoverAltText(folgeId: number): string | undefined {
+export function getCoverAltText(folgeId: number): string | undefined {
   const alt = altTextByFolgeId.get(folgeId);
 
   return alt;

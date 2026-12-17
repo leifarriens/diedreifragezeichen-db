@@ -1,13 +1,15 @@
-import { type FolgeWithCommunityRating, isAnniversaryFolge } from "@ddfdb/core";
+import type { Folge } from "@ddfdb/archiv/contracts";
+
+import { isAnniversaryFolge } from "@ddfdb/core";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 
 interface FolgenBadgeProps {
-  folge: FolgeWithCommunityRating;
+  folge: Pick<Folge, "number" | "type">;
 }
 
-export function FolgenBadge({ folge }: FolgenBadgeProps) {
+export function FolgenTypeBadge({ folge }: FolgenBadgeProps) {
   const searchParams = new URLSearchParams();
 
   if (isAnniversaryFolge(folge.number)) {

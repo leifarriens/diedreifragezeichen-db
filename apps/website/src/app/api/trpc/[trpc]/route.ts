@@ -2,6 +2,7 @@ import { appRouter, createTRPCContext } from "@ddfdb/user-api";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 
 import { auth } from "@/server/auth";
+import { folgeExists } from "@/server/queries/folgen";
 import { bookmarkRepository } from "@/server/repositories/bookmark/bookmark.repository";
 import { listenedRepository } from "@/server/repositories/listened/listened.repository";
 import { ratingRepository } from "@/server/repositories/rating/rating.repository";
@@ -23,6 +24,9 @@ const handler = async (req: Request) => {
       });
       return createTRPCContext({
         bookmarks: bookmarkRepository,
+        folgenCatalog: {
+          exists: folgeExists,
+        },
         headers: req.headers,
         listened: listenedRepository,
         ratings: ratingRepository,

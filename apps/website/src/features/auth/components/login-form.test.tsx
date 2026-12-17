@@ -222,6 +222,24 @@ describe("LoginForm", () => {
     });
   });
 
+  it("resets the login flow when choosing a different email", async () => {
+    signInEmailOtp.mockResolvedValue({ error: { message: "Invalid OTP" } });
+    renderLoginForm();
+    fireEvent.change(screen.getByLabelText("E-Mail"), {
+      target: { value: "listener@example.com" },
+    });
+    submitEmailForm();
+    fireEvent.change(await screen.findByLabelText("Verification code"), {
+      target: { value: "000000" },
+    });
+    await screen.findByRole("alert");
+    fireEvent.click(screen.getByRole("button", { name: "Andere E-Mail verwenden" }));
+
+    expect(screen.getByLabelText<HTMLInputElement>("E-Mail").value).toBe("");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByLabelText("Verification code")).toBeNull();
+  });
+
   it("shows invalid-code errors and lets users retry without redirecting", async () => {
     signInEmailOtp.mockResolvedValue({ error: { message: "Invalid OTP" } });
     renderLoginForm();

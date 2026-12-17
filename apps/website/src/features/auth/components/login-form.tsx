@@ -2,66 +2,38 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type SyntheticEvent, useState } from "react";
+import { type SyntheticEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input/input";
 import { OTP_LENGTH } from "@/server/email/email-otp";
 
-import { useSignIn } from "../hooks/use-auth";
+import { useLoginFlow } from "../hooks/use-auth";
 import { OTPField } from "./otp-fieldt";
 import { ResendOtpButton } from "./resend-otp-button";
 
 export function LoginForm() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [otp, setOtp] = useState("");
-  const [otpSentAt, setOtpSentAt] = useState<null | number>(null);
-
-  const { otpRequestMutation, otpSigninMutation } = useSignIn();
+  const {
+    email,
+    error,
+    handleOtpComplete,
+    handleResendOtp,
+    handleUseDifferentEmail,
+    isPending,
+    otp,
+    otpSentAt,
+    setEmail,
+    setOtp,
+  } = useLoginFlow(() => {
+    router.replace("/profile");
+    router.refresh();
+  });
 
   function handleEmailSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     handleResendOtp();
   }
-
-  function handleOtpComplete(otp: string) {
-    otpSigninMutation.mutate(
-      { email, otp },
-      {
-        onError() {
-          setOtp("");
-        },
-        onSuccess() {
-          router.replace("/profile");
-          router.refresh();
-        },
-      },
-    );
-  }
-
-  function handleUseDifferentEmail() {
-    setEmail("");
-    setOtp("");
-    setOtpSentAt(null);
-    otpRequestMutation.reset();
-    otpSigninMutation.reset();
-  }
-
-  function handleResendOtp() {
-    otpRequestMutation.mutate(
-      { email },
-      {
-        onSuccess: () => {
-          setOtpSentAt(Date.now());
-        },
-      },
-    );
-  }
-
-  const isPending = otpRequestMutation.isPending || otpSigninMutation.isPending;
-  const error =
-    otpRequestMutation.error?.message ?? otpSigninMutation.error?.message;
 
   if (otpSentAt === null) {
     return (

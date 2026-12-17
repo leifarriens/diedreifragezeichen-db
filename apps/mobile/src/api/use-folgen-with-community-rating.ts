@@ -1,17 +1,10 @@
 import { enrichFolgenWithCommunityRatings } from "@ddfdb/core";
-import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQueries } from "@tanstack/react-query";
 
 import { archivApi } from "./archiv";
 import { useTRPC } from "./user-api";
 
-export const folgenQueryKey = ["folgen"] as const;
-
-export function useFolgenTotal() {
-  return useQuery({
-    ...getFolgenQueryOptions(),
-    select: (response) => response.length,
-  });
-}
+const folgenQueryKey = ["folgen"] as const;
 
 export function useFolgenWithCommunityRating() {
   const trpc = useTRPC();

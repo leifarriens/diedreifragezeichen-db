@@ -5,13 +5,14 @@ import { headers } from "next/headers";
 import { cache } from "react";
 
 import { getServerSession } from "@/server/auth";
+import { folgeExists } from "@/server/queries/folgen";
 import { bookmarkRepository } from "@/server/repositories/bookmark/bookmark.repository";
 import { listenedRepository } from "@/server/repositories/listened/listened.repository";
 import { ratingRepository } from "@/server/repositories/rating/rating.repository";
 
 import { makeQueryClient } from "./query-client";
 
-export const getQueryClient = cache(makeQueryClient);
+const getQueryClient = cache(makeQueryClient);
 
 const getTRPCContext = cache(async () => {
   const requestHeaders = await headers();
@@ -19,6 +20,9 @@ const getTRPCContext = cache(async () => {
 
   return createTRPCContext({
     bookmarks: bookmarkRepository,
+    folgenCatalog: {
+      exists: folgeExists,
+    },
     headers: requestHeaders,
     listened: listenedRepository,
     ratings: ratingRepository,

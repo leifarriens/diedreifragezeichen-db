@@ -1,3 +1,4 @@
+import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { ratingRepository } from "../repositories/rating/rating.repository";

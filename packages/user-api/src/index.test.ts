@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type {
   AuthenticatedUser,
   BookmarkRepository,
+  FolgenCatalog,
   ListenedRepository,
   RatingRepository,
 } from "./index";
@@ -23,9 +24,11 @@ function createCaller(
   ratings: RatingRepository = makeRatingRepository(),
   bookmarks: BookmarkRepository = makeBookmarkRepository(),
   listened: ListenedRepository = makeListenedRepository(),
+  folgenCatalog: FolgenCatalog = { exists: vi.fn().mockResolvedValue(true) },
 ) {
   return appRouter.createCaller({
     bookmarks,
+    folgenCatalog,
     headers: new Headers(),
     listened,
     ratings,
@@ -137,6 +140,64 @@ describe("user API router", () => {
       caller.ratings.deleteMyRating({ folgeId: 12 }),
     ).resolves.toBeUndefined();
     expect(ratings.deleteUserRating).toHaveBeenCalledWith({
+      folgeId: 12,
+      userId: authenticatedUser.id,
+    });
+  });
+
+  it.each([false, "unavailable"] as const)(
+    "does not persist episode state when the catalog returns %s",
+    async (result) => {
+      const bookmarks = makeBookmarkRepository();
+      const listened = makeListenedRepository();
+      const ratings = makeRatingRepository();
+      const exists = vi.fn();
+      if (result === false) exists.mockResolvedValue(false);
+      else exists.mockRejectedValue(new Error("Catalog unavailable"));
+      const caller = createCaller(
+        authenticatedUser,
+        ratings,
+        bookmarks,
+        listened,
+        { exists },
+      );
+      const code = result === false ? "NOT_FOUND" : "SERVICE_UNAVAILABLE";
+
+      await expect(
+        caller.bookmarks.addBookmark({ folgeId: 12 }),
+      ).rejects.toMatchObject({ code });
+      await expect(
+        caller.listened.markFolgeAsListened({ folgeId: 12 }),
+      ).rejects.toMatchObject({ code });
+      await expect(
+        caller.ratings.upsertMyRating({ folgeId: 12, score: 2.5 }),
+      ).rejects.toMatchObject({ code });
+      expect(exists).toHaveBeenCalledTimes(3);
+      expect(exists).toHaveBeenCalledWith(12);
+      expect(bookmarks.createBookmark).not.toHaveBeenCalled();
+      expect(listened.markFolgeAsListened).not.toHaveBeenCalled();
+      expect(ratings.upsertUserRating).not.toHaveBeenCalled();
+
+      await caller.bookmarks.removeBookmark({ folgeId: 12 });
+      await caller.listened.markFolgeAsNotListened({ folgeId: 12 });
+      await caller.ratings.deleteMyRating({ folgeId: 12 });
+      expect(exists).toHaveBeenCalledTimes(3);
+    },
+  );
+
+  it("adds a bookmark for an existing Folge", async () => {
+    const bookmarks = makeBookmarkRepository();
+    const exists = vi.fn().mockResolvedValue(true);
+    const caller = createCaller(
+      authenticatedUser,
+      undefined,
+      bookmarks,
+      undefined,
+      { exists },
+    );
+    await caller.bookmarks.addBookmark({ folgeId: 12 });
+    expect(exists).toHaveBeenCalledWith(12);
+    expect(bookmarks.createBookmark).toHaveBeenCalledWith({
       folgeId: 12,
       userId: authenticatedUser.id,
     });

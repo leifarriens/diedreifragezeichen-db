@@ -98,9 +98,6 @@ export function ExpandableCard({
       >
         <div className="flex flex-col items-center justify-center">
           <span>{isExpanded ? "Weniger anzeigen" : "Mehr anzeigen"}</span>
-          {/* <span>
-            <ChevronDownIcon />
-          </span> */}
         </div>
       </button>
     </Card>

@@ -38,6 +38,7 @@ export interface SearchCriteria {
     };
   };
   limit?: number;
+  offset?: number;
   sort?: SortOption;
   term?: string;
 }
@@ -119,7 +120,7 @@ export async function createSearchEngine<T extends SearchableFolge>(
   );
 
   return {
-    search: async ({ filters, limit, sort, term }: SearchCriteria) => {
+    search: async ({ filters, limit, offset, sort, term }: SearchCriteria) => {
       const params = {
         ...(sort && { sortBy: { order: sort.order, property: sort.by } }),
         term: term ?? "",
@@ -162,6 +163,7 @@ export async function createSearchEngine<T extends SearchableFolge>(
           title: 1,
         },
         limit: limit ?? folgen.length, // set the default limit to the total number of folgen
+        offset: offset ?? 0,
         properties: ["title", "number", "releaseDate"],
         ...params,
       });
@@ -172,7 +174,7 @@ export async function createSearchEngine<T extends SearchableFolge>(
       });
 
       return {
-        count: foundFolgen.length,
+        count: results.count,
         results: foundFolgen,
       };
     },

@@ -61,19 +61,6 @@ export function AppleMusicIcon(props: StreamingIconProps) {
   );
 }
 
-export function BookbeatIcon(props: StreamingIconProps) {
-  return (
-    <svg
-      role="img"
-      viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}
-    >
-      <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm0 21.6c-5.304 0-9.6-4.296-9.6-9.6S6.696 2.4 12 2.4 21.6 6.696 21.6 12 17.304 21.6 12 21.6z" />
-    </svg>
-  );
-}
-
 export function DeezerIcon(props: StreamingIconProps) {
   return (
     <svg

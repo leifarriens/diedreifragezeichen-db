@@ -1,10 +1,11 @@
+import { createSearchEngine } from "@ddfdb/core/search";
 import { NextRequest, NextResponse } from "next/server";
 import * as z from "zod";
 
 import type { SearchResponse } from "@/features/global-search/contracts";
 
 import { normalizeSearchQuery } from "@/features/global-search/utils";
-import { searchFolgen } from "@/server/queries/search";
+import { getAllFolgenWithCommunityRatings } from "@/server/queries/folgen";
 
 const searchQueryParams = z.object({
   q: z
@@ -45,10 +46,24 @@ export async function GET(
 
   const { q } = result.data;
 
-  const results = await searchFolgen(q);
+  const folgen = await getAllFolgenWithCommunityRatings();
+  const engine = await createSearchEngine(folgen);
+
+  const { results } = await engine.search({
+    limit: 25,
+    sort: { by: "releaseDate", order: "DESC" },
+    term: q,
+  });
 
   return NextResponse.json(
-    { results },
+    {
+      results: results.map(({ cover, id, number, title }) => ({
+        cover,
+        id,
+        number,
+        title,
+      })),
+    },
     {
       headers: {
         "Cache-Control":

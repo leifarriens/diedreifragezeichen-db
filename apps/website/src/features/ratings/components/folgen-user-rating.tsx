@@ -16,7 +16,7 @@ export function FolgenUserRating({
   folgeId,
   folgenTitle,
 }: FolgenUserRatingProps) {
-  const toastManager = useToast();
+  const toast = useToast();
 
   const { isLoading: isUserRatingLoading, rating } =
     useUserFolgenRating(folgeId);
@@ -27,8 +27,11 @@ export function FolgenUserRating({
     ratingMutation.mutate(
       { folgeId, score },
       {
+        onError(e) {
+          toast.add({ title: e.message, type: "error" });
+        },
         onSuccess() {
-          toastManager.add({
+          toast.add({
             title: (
               <span>
                 <Link className="underline" href="/profile/ratings">

@@ -49,6 +49,9 @@ export function FolgenListenedButton({
       markFolgeAsListenedMutation.mutate(
         { folgeId },
         {
+          onError(e) {
+            toast.add({ title: e.message, type: "error" });
+          },
           onSuccess() {
             toast.add({
               title: (

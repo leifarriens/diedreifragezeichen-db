@@ -18,10 +18,6 @@ import {
 } from "@expo/ui/swift-ui/modifiers";
 import { type ColorValue, Platform } from "react-native";
 
-export type NativeButtonIntent = "default" | "filled" | "plain" | "prominent";
-
-export type NativeButtonStyle = Parameters<typeof buttonStyle>[0];
-
 export interface UIButtonProps extends Omit<
   ButtonProps,
   "modifiers" | "variant"
@@ -37,6 +33,10 @@ export interface UIButtonProps extends Omit<
   size?: Parameters<typeof controlSize>[0];
   tintColor?: Parameters<typeof tint>[0];
 }
+
+type NativeButtonIntent = "default" | "filled" | "plain" | "prominent";
+
+type NativeButtonStyle = Parameters<typeof buttonStyle>[0];
 
 const intents: Record<
   NativeButtonIntent,

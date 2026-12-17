@@ -1,14 +1,14 @@
 import { Resend } from "resend";
 
-export interface EmailMessage {
+export interface EmailTransport {
+  send(message: EmailMessage): Promise<void>;
+}
+
+interface EmailMessage {
   html: string;
   subject: string;
   text: string;
   to: string;
-}
-
-export interface EmailTransport {
-  send(message: EmailMessage): Promise<void>;
 }
 
 interface EmailTransportOptions {
