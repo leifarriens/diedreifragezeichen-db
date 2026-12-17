@@ -1,4 +1,5 @@
 import type { FolgenListItemWithUserData } from "@ddfdb/client";
+import type { FolgeType } from "@ddfdb/core/search";
 
 import { formatDate } from "@ddfdb/core/utils";
 import Link from "next/link";
@@ -27,7 +28,6 @@ export const FolgenCard = memo(function FolgenGridItem({
 
   const {
     artwork,
-    collection,
     communityRating,
     cover,
     hasListened,
@@ -39,7 +39,7 @@ export const FolgenCard = memo(function FolgenGridItem({
   } = folge;
 
   const href = `/folge/${id.toString()}`;
-  const ariaLabel = `${getCollectionLabel(collection)} ${title}`;
+  const ariaLabel = `${getFolgeTypeLabel(folge.type)} ${title}`;
   const backgroundImageUrl = artwork ?? cover;
 
   return (
@@ -115,10 +115,8 @@ export const FolgenCard = memo(function FolgenGridItem({
   );
 });
 
-function getCollectionLabel(
-  collection: FolgenListItemWithUserData["collection"],
-) {
-  switch (collection) {
+function getFolgeTypeLabel(folgeType: FolgeType) {
+  switch (folgeType) {
     case "kurzgeschichten":
       return "Kurzgeschichte:";
     case "specials":

@@ -9,11 +9,10 @@ import {
 import { getDateYear } from "../utils";
 import { createSubstringTokenizer } from "./tokenizer";
 
-export type Collection = "kurzgeschichten" | "serie" | "specials";
+export type FolgeType = "kurzgeschichten" | "serie" | "specials";
 
 export interface SearchableFolge {
   authors: string[];
-  collection: string;
   communityRating: null | {
     score: number;
   };
@@ -22,16 +21,17 @@ export interface SearchableFolge {
   releaseDate: null | string;
   scriptAuthors: string[];
   title: string;
+  type: string;
   voiceRoles: { role: string; speaker: string }[];
 }
 
 export interface SearchCriteria {
   filters?: {
     authors?: string[];
-    collections?: Collection[];
     roles?: string[];
     scriptAuthors?: string[];
     speakers?: string[];
+    types?: FolgeType[];
     yearRange?: {
       max: number;
       min: number;
@@ -61,7 +61,6 @@ export type SortOption =
 
 const searchSchema = {
   authors: "enum[]",
-  collection: "enum",
   communityRating: "number",
   id: "string",
   number: "string",
@@ -71,6 +70,7 @@ const searchSchema = {
   scriptAuthors: "enum[]",
   speakers: "enum[]",
   title: "string",
+  type: "enum",
 } as const satisfies AnySchema;
 
 type DocumentFrom<S extends AnySchema> = {
@@ -100,7 +100,7 @@ export async function createSearchEngine<T extends SearchableFolge>(
       // This would create an in-memory sort index for each property.
       unsortableProperties: [
         "authors",
-        "collection",
+        "type",
         "id",
         "number",
         "releaseYear", // We already have releaseDate
@@ -141,9 +141,9 @@ export async function createSearchEngine<T extends SearchableFolge>(
               filters.speakers.length > 0 && {
                 speakers: { containsAny: filters.speakers },
               }),
-            ...(filters.collections &&
-              filters.collections.length > 0 && {
-                collection: { in: filters.collections },
+            ...(filters.types &&
+              filters.types.length > 0 && {
+                type: { in: filters.types },
               }),
             ...(filters.yearRange && {
               releaseYear: {
@@ -184,9 +184,9 @@ function toSearchDocument(folge: SearchableFolge): SearchDocumentInput {
     ...(folge.communityRating !== null && {
       communityRating: folge.communityRating.score,
     }),
-    collection: folge.collection,
     id: folge.id.toString(),
     scriptAuthors: folge.scriptAuthors,
+    type: folge.type,
     ...(folge.number !== null && { number: folge.number.toString() }),
     ...(folge.releaseDate !== null && { releaseDate: folge.releaseDate }),
     authors: folge.authors,

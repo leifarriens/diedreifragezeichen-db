@@ -1,4 +1,5 @@
 import type { FolgeWithCommunityRating } from "@ddfdb/core";
+import type { ResolvingMetadata } from "next";
 
 import { ArchivApiError } from "@ddfdb/client/archiv";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -35,7 +36,6 @@ const getFolge = vi.mocked(getFolgeWithCommunityRatingById);
 const folge: FolgeWithCommunityRating = {
   artwork: null,
   authors: [],
-  collection: "serie",
   communityRating: null,
   cover: null,
   description: "An episode description",
@@ -46,9 +46,16 @@ const folge: FolgeWithCommunityRating = {
   streaming: {},
   title: "Der Super-Papagei",
   totalDuration: null,
+  type: "serie",
   voiceRoles: [],
   weblink: null,
 };
+
+const resolvingMetadata: ResolvingMetadata = Promise.resolve({
+  openGraph: { siteName: "DDFDB" },
+} as Awaited<ResolvingMetadata>);
+const loadMetadata = (props: Parameters<typeof FolgePage>[0]) =>
+  generateMetadata(props, resolvingMetadata);
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -56,7 +63,7 @@ beforeEach(() => {
 
 describe.each([
   ["page", FolgePage],
-  ["metadata", generateMetadata],
+  ["metadata", loadMetadata],
 ] as const)("episode %s", (_name, load) => {
   it("uses the not-found boundary for a missing episode", async () => {
     getFolge.mockResolvedValue(null);
@@ -111,7 +118,7 @@ describe.each([
 
 it.each([
   ["page", FolgePage],
-  ["metadata", generateMetadata],
+  ["metadata", loadMetadata],
 ] as const)(
   "resolves legacy IDs before numeric IDs for %s",
   async (_name, load) => {
@@ -131,10 +138,16 @@ it("builds canonical URLs from the resolved episode", async () => {
   getFolge.mockResolvedValue({ ...folge, id: 42 });
 
   await expect(
-    generateMetadata({ params: Promise.resolve({ id: "1" }) }),
+    generateMetadata(
+      { params: Promise.resolve({ id: "1" }) },
+      resolvingMetadata,
+    ),
   ).resolves.toMatchObject({
     alternates: { canonical: "https://www.ddfdb.de/folge/42" },
-    openGraph: { url: "https://www.ddfdb.de/folge/42" },
+    openGraph: {
+      siteName: "DDFDB",
+      url: "https://www.ddfdb.de/folge/42",
+    },
   });
 });
 
@@ -145,10 +158,15 @@ it("renders an existing episode and generates its metadata", async () => {
   await expect(FolgePage({ params })).resolves.toMatchObject({
     props: { folge },
   });
-  await expect(generateMetadata({ params })).resolves.toMatchObject({
+  await expect(
+    generateMetadata({ params }, resolvingMetadata),
+  ).resolves.toMatchObject({
     alternates: { canonical: "https://www.ddfdb.de/folge/1" },
     description: "An episode description",
-    openGraph: { url: "https://www.ddfdb.de/folge/1" },
+    openGraph: {
+      siteName: "DDFDB",
+      url: "https://www.ddfdb.de/folge/1",
+    },
     title: "Folge 1 Der Super-Papagei",
   });
 });

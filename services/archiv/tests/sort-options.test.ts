@@ -15,11 +15,11 @@ test("GET /search-options returns filter values and supports filtering and sorti
     roles: expect.any(Array),
     authors: expect.any(Array),
     scriptAuthors: expect.any(Array),
-    collections: expect.any(Array),
+    types: expect.any(Array),
   });
   expect(
-    options.collections.every((collection) =>
-      ["serie", "specials", "kurzgeschichten"].includes(collection),
+    options.types.every((folgeType) =>
+      ["serie", "specials", "kurzgeschichten"].includes(folgeType),
     ),
   ).toBe(true);
   for (const values of [
@@ -44,7 +44,7 @@ test("GET /search-options returns filter values and supports filtering and sorti
   );
   expect(filtered.authors).toEqual(options.authors);
   expect(filtered.scriptAuthors).toEqual(options.scriptAuthors);
-  expect(filtered.collections).toEqual(options.collections);
+  expect(filtered.types).toEqual(options.types);
 
   const sortedResponse = await request.get("/search-options?sort=name");
   expect(sortedResponse.status()).toBe(200);

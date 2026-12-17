@@ -6,7 +6,6 @@ export type FolgeListItem = Pick<
   Folge,
   | "artwork"
   | "authors"
-  | "collection"
   | "cover"
   | "id"
   | "number"
@@ -14,6 +13,7 @@ export type FolgeListItem = Pick<
   | "scriptAuthors"
   | "title"
   | "totalDuration"
+  | "type"
   | "voiceRoles"
 > & {
   communityRating: null | Pick<CommunityRatingSummary, "score">;

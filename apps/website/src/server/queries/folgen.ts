@@ -60,7 +60,6 @@ export async function getFolgeListItems(): Promise<FolgeListItem[]> {
   return folgen.map((folge) => ({
     artwork: folge.artwork,
     authors: folge.authors,
-    collection: folge.collection,
     communityRating:
       folge.communityRating === null
         ? null
@@ -72,6 +71,7 @@ export async function getFolgeListItems(): Promise<FolgeListItem[]> {
     scriptAuthors: folge.scriptAuthors,
     title: folge.title,
     totalDuration: folge.totalDuration,
+    type: folge.type,
     voiceRoles: folge.voiceRoles,
   }));
 }

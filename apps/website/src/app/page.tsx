@@ -24,7 +24,7 @@ export default async function HomePage() {
   return (
     <>
       <main>
-        <ArchiveBrowser availableOptions={searchOptions} folgen={folgen} />
+        <ArchiveBrowser folgen={folgen} searchOptions={searchOptions} />
       </main>
 
       {backgroundArtwork && <PageBackground imageUrl={backgroundArtwork} />}

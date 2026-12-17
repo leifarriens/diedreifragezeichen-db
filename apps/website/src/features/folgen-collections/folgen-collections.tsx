@@ -1,7 +1,11 @@
 import type { FolgeListItem } from "@ddfdb/client";
 
 import { type FolgeWithCommunityRating } from "@ddfdb/core";
-import { createSearchEngine, type SearchEngine } from "@ddfdb/core/search";
+import {
+  createFolgenRepository,
+  createSearchEngine,
+  type FolgenRepository,
+} from "@ddfdb/core/search";
 import { capitalize, getDateYear } from "@ddfdb/core/utils";
 
 import { getFolgeListItems } from "@/server/queries/folgen";
@@ -27,7 +31,7 @@ const SIGNIFICANT_ROLES = [
 
 interface CollectionBaseProps {
   refFolge: FolgeListItem;
-  searchEngine: SearchEngine<FolgeListItem>;
+  repo: FolgenRepository<FolgeListItem>;
 }
 
 export async function FolgenCollections({
@@ -38,6 +42,7 @@ export async function FolgenCollections({
   const folgen = await getFolgeListItems();
 
   const engine = await createSearchEngine(folgen);
+  const repo = createFolgenRepository(engine);
 
   const folgeSignificantRoles = folge.voiceRoles.filter((v) =>
     SIGNIFICANT_ROLES.includes(v.role),
@@ -45,18 +50,13 @@ export async function FolgenCollections({
 
   return (
     <>
-      <FolgenCollectionCollection refFolge={folge} searchEngine={engine} />
+      <FolgenCollectionCollection refFolge={folge} repo={repo} />
 
       {folgeSignificantRoles.map(({ role }) => (
-        <RoleCollection
-          key={role}
-          refFolge={folge}
-          role={role}
-          searchEngine={engine}
-        />
+        <RoleCollection key={role} refFolge={folge} repo={repo} role={role} />
       ))}
 
-      <FolgenDecadeCollection refFolge={folge} searchEngine={engine} />
+      <FolgenDecadeCollection refFolge={folge} repo={repo} />
     </>
   );
 }
@@ -70,18 +70,16 @@ function filterCollection(folgen: FolgeListItem[], refId: number) {
 
 async function FolgenCollectionCollection({
   refFolge,
-  searchEngine,
+  repo,
 }: CollectionBaseProps) {
-  const collection = refFolge.collection;
-  if (collection === "serie") {
+  const type = refFolge.type;
+  if (type === "serie") {
     return null;
   }
 
-  const { count, results } = await searchEngine.search({
-    filters: { collections: [collection] },
-  });
+  const { count, results } = await repo.getFolgenByType(type);
   const searchParams = new URLSearchParams();
-  searchParams.set("collections", collection);
+  searchParams.set("type", type);
 
   return (
     <FolgenCollection
@@ -90,7 +88,7 @@ async function FolgenCollectionCollection({
       title={
         <span className="text-neutral-200">
           Weitere{" "}
-          <span className="font-bold text-white">{capitalize(collection)}</span>
+          <span className="font-bold text-white">{capitalize(type)}</span>
         </span>
       }
       totalFolgenCount={count}
@@ -98,10 +96,7 @@ async function FolgenCollectionCollection({
   );
 }
 
-async function FolgenDecadeCollection({
-  refFolge,
-  searchEngine,
-}: CollectionBaseProps) {
+async function FolgenDecadeCollection({ refFolge, repo }: CollectionBaseProps) {
   if (!refFolge.releaseDate) {
     return null;
   }
@@ -110,15 +105,7 @@ async function FolgenDecadeCollection({
   const minYear = parseInt(String(folgeYear)) * 10;
   const maxYear = minYear + 9;
 
-  const { count, results } = await searchEngine.search({
-    filters: {
-      yearRange: {
-        max: maxYear,
-        min: minYear,
-      },
-    },
-    sort: { by: "releaseDate", order: "ASC" },
-  });
+  const { count, results } = await repo.getFolgenInYearRange(minYear, maxYear);
 
   const searchParams = new URLSearchParams();
   searchParams.set("yearFrom", minYear.toString());
@@ -143,16 +130,10 @@ async function FolgenDecadeCollection({
 
 async function RoleCollection({
   refFolge,
+  repo,
   role,
-  searchEngine,
 }: CollectionBaseProps & { role: string }) {
-  const { count, results } = await searchEngine.search({
-    filters: { roles: [role] },
-    sort: {
-      by: "communityRating",
-      order: "DESC",
-    },
-  });
+  const { count, results } = await repo.getFolgenWithRole(role);
 
   const searchParams = new URLSearchParams();
   searchParams.set("roles", role);

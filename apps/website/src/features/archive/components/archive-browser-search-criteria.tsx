@@ -28,7 +28,7 @@ export function ArchiveBrowserSearchCriteria({
   const roleOptions = toComboboxItems(availableOptions.roles);
   const authorOptions = toComboboxItems(availableOptions.authors);
   const scriptAuthorOptions = toComboboxItems(availableOptions.scriptAuthors);
-  const collectionOptions = availableOptions.collections.map((value) => ({
+  const typeOptions = availableOptions.types.map((value) => ({
     label: capitalize(value),
     value,
   }));
@@ -55,17 +55,17 @@ export function ArchiveBrowserSearchCriteria({
           yearRange={state.yearRange}
         />
 
-        <div className={styles.collection}>
+        <div className={styles.typeFilter}>
           <Select
-            items={collectionOptions}
-            label="Kollektion"
+            items={typeOptions}
+            label="Folgenart"
             multiple
-            onValueChange={(collections) => {
-              onChange({ collections });
+            onValueChange={(folgeTypes) => {
+              onChange({ folgeTypes });
             }}
             placeholder="z.B. Specials"
-            value={collectionOptions
-              .filter((item) => state.collections.includes(item.value))
+            value={typeOptions
+              .filter((item) => state.folgeTypes.includes(item.value))
               .map((item) => item.value)}
           />
         </div>

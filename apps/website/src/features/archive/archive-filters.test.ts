@@ -10,7 +10,7 @@ describe("archive filter query parameters", () => {
   it("uses defaults for an empty URL", () => {
     expect(readArchiveFilters("", CURRENT_YEAR)).toEqual({
       authors: [],
-      collections: [],
+      folgeTypes: [],
       roles: [],
       scriptAuthors: [],
       searchTerm: "",
@@ -20,10 +20,10 @@ describe("archive filter query parameters", () => {
     });
   });
 
-  it("round-trips search, sorting, collections and years", () => {
+  it("round-trips search, sorting, Folgenarten and years", () => {
     const filters: ArchiveFilters = {
       authors: ["André Marx", "H. G. Francis"],
-      collections: ["serie", "specials"],
+      folgeTypes: ["serie", "specials"],
       roles: ["Hugenay"],
       scriptAuthors: ["André Minninger"],
       searchTerm: "Geister & ??? ä",
@@ -39,76 +39,86 @@ describe("archive filter query parameters", () => {
     ).toEqual(filters);
   });
 
-  it("reads collection filters and boolean collection flags", () => {
-    expect(readArchiveFilters("", CURRENT_YEAR).collections).toEqual([]);
+  it("reads Folgenart filters and legacy Folgenart flags", () => {
+    expect(readArchiveFilters("", CURRENT_YEAR).folgeTypes).toEqual([]);
     expect(
-      readArchiveFilters("?collections=specials", CURRENT_YEAR).collections,
+      readArchiveFilters("?type=specials", CURRENT_YEAR).folgeTypes,
     ).toEqual(["specials"]);
     expect(
       readArchiveFilters(
-        "?collections=specials&collections=serie&collections=specials&collections=unknown",
+        "?type=specials&type=serie&type=specials&type=unknown",
         CURRENT_YEAR,
-      ).collections,
+      ).folgeTypes,
     ).toEqual(["serie", "specials"]);
     expect(
-      readArchiveFilters("?collections=specials&specials=0", CURRENT_YEAR)
-        .collections,
+      readArchiveFilters("?type=specials&specials=0", CURRENT_YEAR)
+        .folgeTypes,
     ).toEqual(["specials"]);
-    expect(readArchiveFilters("?serie=0", CURRENT_YEAR).collections).toEqual([
+    expect(readArchiveFilters("?serie=0", CURRENT_YEAR).folgeTypes).toEqual([
       "specials",
       "kurzgeschichten",
     ]);
-    expect(readArchiveFilters("?specials=0", CURRENT_YEAR).collections).toEqual(
+    expect(readArchiveFilters("?specials=0", CURRENT_YEAR).folgeTypes).toEqual(
       ["serie", "kurzgeschichten"],
     );
     expect(
-      readArchiveFilters("?kurzgeschichten=0", CURRENT_YEAR).collections,
+      readArchiveFilters("?kurzgeschichten=0", CURRENT_YEAR).folgeTypes,
     ).toEqual(["serie", "specials"]);
     expect(
       readArchiveFilters("?specials=0&kurzgeschichten=0", CURRENT_YEAR)
-        .collections,
+        .folgeTypes,
     ).toEqual(["serie"]);
     expect(
-      readArchiveFilters("?kurzgeschichten=1", CURRENT_YEAR).collections,
+      readArchiveFilters("?kurzgeschichten=1", CURRENT_YEAR).folgeTypes,
     ).toEqual([]);
-    expect(readArchiveFilters("?specials=1", CURRENT_YEAR).collections).toEqual(
+    expect(readArchiveFilters("?specials=1", CURRENT_YEAR).folgeTypes).toEqual(
       [],
     );
+    expect(readArchiveFilters("?collections=specials", CURRENT_YEAR).folgeTypes).toEqual(
+      ["specials"],
+    );
+    expect(
+      writeArchiveFilters(
+        "?collections=specials",
+        readArchiveFilters("?collections=specials", CURRENT_YEAR),
+        CURRENT_YEAR,
+      ),
+    ).toBe("type=specials");
   });
 
-  it("writes all or selected collection values", () => {
+  it("writes all or selected Folgenart values to the existing query parameter", () => {
     const defaults = readArchiveFilters("", CURRENT_YEAR);
 
     expect(writeArchiveFilters("", defaults, CURRENT_YEAR)).toBe("");
     expect(
       writeArchiveFilters(
         "",
-        { ...defaults, collections: ["serie"] },
+        { ...defaults, folgeTypes: ["serie"] },
         CURRENT_YEAR,
       ),
-    ).toBe("collections=serie");
+    ).toBe("type=serie");
     expect(
       writeArchiveFilters(
         "",
-        { ...defaults, collections: ["specials"] },
+        { ...defaults, folgeTypes: ["specials"] },
         CURRENT_YEAR,
       ),
-    ).toBe("collections=specials");
+    ).toBe("type=specials");
     expect(
       writeArchiveFilters(
         "",
-        { ...defaults, collections: ["serie", "specials"] },
+        { ...defaults, folgeTypes: ["serie", "specials"] },
         CURRENT_YEAR,
       ),
-    ).toBe("collections=serie&collections=specials");
+    ).toBe("type=serie&type=specials");
     expect(
       writeArchiveFilters(
         "",
-        { ...defaults, collections: ["serie", "specials", "kurzgeschichten"] },
+        { ...defaults, folgeTypes: ["serie", "specials", "kurzgeschichten"] },
         CURRENT_YEAR,
       ),
     ).toBe(
-      "collections=serie&collections=specials&collections=kurzgeschichten",
+      "type=serie&type=specials&type=kurzgeschichten",
     );
     expect(
       writeArchiveFilters(
@@ -150,7 +160,7 @@ describe("archive filter query parameters", () => {
   it("removes default filters and preserves unrelated parameters", () => {
     expect(
       writeArchiveFilters(
-        "?q=test&sort=oldest&collections=serie&collections=specials&yearFrom=1990&yearTo=2000&speakers=Hugo&roles=Hugenay&authors=Marx&scriptAuthors=Minninger&utm_source=link",
+        "?q=test&sort=oldest&type=serie&type=specials&yearFrom=1990&yearTo=2000&speakers=Hugo&roles=Hugenay&authors=Marx&scriptAuthors=Minninger&utm_source=link",
         readArchiveFilters("", CURRENT_YEAR),
         CURRENT_YEAR,
       ),
@@ -162,7 +172,7 @@ describe("archive filter query parameters", () => {
     (year) => {
       expect(
         readArchiveFilters(
-          `?yearFrom=${year}&yearTo=${year}&sort=invalid&collections=invalid`,
+          `?yearFrom=${year}&yearTo=${year}&sort=invalid&type=invalid`,
           CURRENT_YEAR,
         ),
       ).toEqual(readArchiveFilters("", CURRENT_YEAR));

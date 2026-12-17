@@ -126,7 +126,7 @@ func loadFolgen(db *sql.DB) ([]Folge, error) {
 			Number:        nullableInt64(nummer),
 			Title:         titel,
 			ID:            id,
-			Collection:    Collection(sammlung),
+			Type:          FolgeType(sammlung),
 			Description:   fullDescription(kurzbeschreibung, beschreibung, metabeschreibung),
 			ReleaseDate:   nullableNonEmptyString(veroeffentlicht),
 			TotalDuration: nullableInt64(gesamtdauer),
@@ -328,7 +328,7 @@ func buildArtworkURL(sammlung string, nummer sql.NullInt64, titel string) *strin
 }
 
 func buildAssetURL(sammlung string, nummer sql.NullInt64, titel, filename string) *string {
-	folder := folderForCollection(sammlung)
+	folder := folderForFolgeType(sammlung)
 	if folder == "" {
 		return nil
 	}
@@ -400,7 +400,7 @@ func filenameSafe(title string) string {
 	return filename.String()
 }
 
-func folderForCollection(sammlung string) string {
+func folderForFolgeType(sammlung string) string {
 	switch sammlung {
 	case "serie":
 		return "Serie"

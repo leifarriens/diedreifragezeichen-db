@@ -1,7 +1,6 @@
 "use client";
 
-import type { Collection } from "@ddfdb/archiv/contracts";
-import type { SearchCriteria, SortOption } from "@ddfdb/core/search";
+import type { FolgeType, SearchCriteria, SortOption } from "@ddfdb/core/search";
 
 import { useCallback, useMemo, useState } from "react";
 
@@ -9,7 +8,7 @@ export type SearchSort = "newest" | "oldest" | "rating";
 
 export interface SearchState {
   authors: string[];
-  collections: Collection[];
+  folgeTypes: FolgeType[];
   roles: string[];
   scriptAuthors: string[];
   sort: SearchSort;
@@ -26,7 +25,7 @@ const searchSortOptions: Record<SearchSort, SortOption> = {
 
 const initialState: Omit<SearchState, "yearRange"> = {
   authors: [],
-  collections: [],
+  folgeTypes: [],
   roles: [],
   scriptAuthors: [],
   sort: "newest",
@@ -52,10 +51,10 @@ export function useSearchState(currentYear: number) {
   const searchCriteria: SearchCriteria = {
     filters: {
       authors: state.authors,
-      collections: state.collections,
       roles: state.roles,
       scriptAuthors: state.scriptAuthors,
       speakers: state.speakers,
+      types: state.folgeTypes,
       yearRange: state.yearRange,
     },
     sort: searchSortOptions[state.sort],

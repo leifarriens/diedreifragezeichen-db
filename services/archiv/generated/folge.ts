@@ -12,12 +12,12 @@
 // source: folge.go
 
 /**
- * Collection identifies a Folge collection exposed by the Archiv API.
+ * FolgeType identifies the type of Folge exposed by the Archiv API.
  */
-export const CollectionSerie = "serie";
-export const CollectionSpecials = "specials";
-export const CollectionKurzgeschichten = "kurzgeschichten";
-export type Collection = typeof CollectionSerie | typeof CollectionSpecials | typeof CollectionKurzgeschichten;
+export const FolgeTypeSerie = "serie";
+export const FolgeTypeSpecials = "specials";
+export const FolgeTypeKurzgeschichten = "kurzgeschichten";
+export type FolgeType = typeof FolgeTypeSerie | typeof FolgeTypeSpecials | typeof FolgeTypeKurzgeschichten;
 /**
  * Folge is one item returned by the archive API.
  */
@@ -25,7 +25,7 @@ export interface Folge {
   number: number | null;
   title: string;
   id: number /* int64 */;
-  collection: Collection;
+  type: FolgeType;
   description: string | null;
   releaseDate: string | null;
   totalDuration: number | null;
@@ -52,7 +52,7 @@ export interface SearchOptions {
   roles: string[];
   authors: string[];
   scriptAuthors: string[];
-  collections: Collection[];
+  types: FolgeType[];
 }
 /**
  * Streaming identifies an available streaming service and its URL.

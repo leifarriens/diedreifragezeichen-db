@@ -13,7 +13,7 @@ describe("useSearchState", () => {
 
     expect(result.current.state).toEqual({
       authors: [],
-      collections: [],
+      folgeTypes: [],
       roles: [],
       scriptAuthors: [],
       sort: "newest",
@@ -24,10 +24,10 @@ describe("useSearchState", () => {
     expect(result.current.searchCriteria).toEqual({
       filters: {
         authors: [],
-        collections: [],
         roles: [],
         scriptAuthors: [],
         speakers: [],
+        types: [],
         yearRange: { max: 2026, min: 1979 },
       },
       sort: { by: "releaseDate", order: "DESC" },
@@ -44,7 +44,7 @@ describe("useSearchState", () => {
       updateState({ speakers: ["Dorette Hugo"], term: "Hugenay" });
       updateState({ authors: ["André Marx"], roles: ["Hugenay"] });
       updateState({
-        collections: ["specials"],
+        folgeTypes: ["specials"],
         scriptAuthors: ["André Minninger"],
         yearRange: { max: 2020, min: 1990 },
       });
@@ -53,10 +53,10 @@ describe("useSearchState", () => {
     expect(result.current.searchCriteria).toEqual({
       filters: {
         authors: ["André Marx"],
-        collections: ["specials"],
         roles: ["Hugenay"],
         scriptAuthors: ["André Minninger"],
         speakers: ["Dorette Hugo"],
+        types: ["specials"],
         yearRange: { max: 2020, min: 1990 },
       },
       sort: { by: "releaseDate", order: "DESC" },

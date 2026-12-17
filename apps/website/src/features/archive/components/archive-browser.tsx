@@ -13,14 +13,11 @@ import { ArchiveBrowserSearchCriteria } from "./archive-browser-search-criteria"
 import { ResetFilterButton } from "./reset-filter-button";
 
 interface ArchiveBrowserProps {
-  availableOptions: SearchOptions;
   folgen: FolgeListItem[];
+  searchOptions: SearchOptions;
 }
 
-export function ArchiveBrowser({
-  availableOptions,
-  folgen,
-}: ArchiveBrowserProps) {
+export function ArchiveBrowser({ folgen, searchOptions }: ArchiveBrowserProps) {
   const {
     currentYear,
     isEmptySearchState,
@@ -39,7 +36,7 @@ export function ArchiveBrowser({
   const displayedFolgen = hydratedFolgen;
 
   const includeSpecials =
-    state.collections.length === 0 || state.collections.includes("specials");
+    state.folgeTypes.length === 0 || state.folgeTypes.includes("specials");
 
   return (
     <Wrapper>
@@ -50,7 +47,7 @@ export function ArchiveBrowser({
         className="mb-8 space-y-3 lg:space-y-8"
       >
         <ArchiveBrowserSearchCriteria
-          availableOptions={availableOptions}
+          availableOptions={searchOptions}
           currentYear={currentYear}
           onChange={updateState}
           state={state}

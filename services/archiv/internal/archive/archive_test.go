@@ -100,7 +100,7 @@ func TestLoadFolgenMapsSelectedFields(t *testing.T) {
 	}
 
 	mainFolge := folgen[0]
-	if mainFolge.ID != 1 || mainFolge.Collection != "serie" || mainFolge.Number == nil || *mainFolge.Number != 1 {
+	if mainFolge.ID != 1 || mainFolge.Type != "serie" || mainFolge.Number == nil || *mainFolge.Number != 1 {
 		t.Fatalf("unexpected ID or number: %+v", mainFolge)
 	}
 	if mainFolge.Title != "und der Papagei" || mainFolge.Description == nil || *mainFolge.Description != "Kurzbeschreibung\nVolle Beschreibung" {
@@ -138,7 +138,7 @@ func TestLoadFolgenMapsSelectedFields(t *testing.T) {
 	}
 
 	specialFolge := folgen[1]
-	if specialFolge.Collection != "specials" || specialFolge.Number != nil || specialFolge.Description == nil || *specialFolge.Description != "Metabeschreibung" {
+	if specialFolge.Type != "specials" || specialFolge.Number != nil || specialFolge.Description == nil || *specialFolge.Description != "Metabeschreibung" {
 		t.Fatalf("unexpected special fields: %+v", specialFolge)
 	}
 	if specialFolge.TotalDuration != nil {
@@ -160,7 +160,7 @@ func TestLoadFolgenMapsSelectedFields(t *testing.T) {
 		t.Fatalf("expected Kosmos cover fallback after an empty Apple URL: %+v", folgen[2].Cover)
 	}
 	kurzgeschichte := folgen[3]
-	if kurzgeschichte.ID != 3 || kurzgeschichte.Collection != CollectionKurzgeschichten || kurzgeschichte.Number != nil {
+	if kurzgeschichte.ID != 3 || kurzgeschichte.Type != FolgeTypeKurzgeschichten || kurzgeschichte.Number != nil {
 		t.Fatalf("unexpected Kurzgeschichte fields: %+v", kurzgeschichte)
 	}
 	if kurzgeschichte.Authors == nil || kurzgeschichte.ScriptAuthors == nil || kurzgeschichte.VoiceRoles == nil {
@@ -259,8 +259,8 @@ func TestHTTPHandlerServesNewContractAndDetail(t *testing.T) {
 	responseBody := listResponse.Body.String()
 	for _, field := range []string{
 		`"id":1`,
-		`"collection":"serie"`,
-		`"collection":"specials"`,
+		`"type":"serie"`,
+		`"type":"specials"`,
 		`"number":1`,
 		`"releaseDate":`,
 		`"totalDuration":`,
@@ -286,7 +286,7 @@ func TestHTTPHandlerServesNewContractAndDetail(t *testing.T) {
 		`"nummer"`,
 		`"titel"`,
 		`"_id"`,
-		`"type"`,
+		`"collection"`,
 		`"service":`,
 	} {
 		if strings.Contains(responseBody, field) {
@@ -398,7 +398,7 @@ func TestHTTPHandlerReturnsEmptySearchOptionArrays(t *testing.T) {
 		Roles:         []string{},
 		Authors:       []string{},
 		ScriptAuthors: []string{},
-		Collections:   []Collection{},
+		Types:         []FolgeType{},
 	}
 	if !reflect.DeepEqual(options, want) {
 		t.Fatalf("search options = %+v, want empty arrays %+v", options, want)
@@ -411,7 +411,7 @@ func TestHTTPHandlerReturnsDistinctSearchOptionsForAvailableFolgen(t *testing.T)
 	folgen := []Folge{
 		{
 			ID:            1,
-			Collection:    CollectionSpecials,
+			Type:          FolgeTypeSpecials,
 			Authors:       []string{"Zed", "Ann", "Ann", " "},
 			ScriptAuthors: []string{"Writer"},
 			VoiceRoles: []VoiceRole{
@@ -421,14 +421,14 @@ func TestHTTPHandlerReturnsDistinctSearchOptionsForAvailableFolgen(t *testing.T)
 		},
 		{
 			ID:            2,
-			Collection:    CollectionSerie,
+			Type:          FolgeTypeSerie,
 			Authors:       []string{"Ann"},
 			ScriptAuthors: []string{"Writer", "Alpha"},
 			VoiceRoles:    []VoiceRole{{Role: "A role", Speaker: "A speaker"}},
 		},
 		{
 			ID:            3,
-			Collection:    CollectionSerie,
+			Type:          FolgeTypeSerie,
 			ReleaseDate:   &tomorrow,
 			Authors:       []string{"Hidden author"},
 			ScriptAuthors: []string{"Hidden script author"},
@@ -436,7 +436,7 @@ func TestHTTPHandlerReturnsDistinctSearchOptionsForAvailableFolgen(t *testing.T)
 		},
 		{
 			ID:         4,
-			Collection: CollectionKurzgeschichten,
+			Type:       FolgeTypeKurzgeschichten,
 			Authors:    []string{"Kurzgeschichte author"},
 			VoiceRoles: []VoiceRole{{Role: "Kurzgeschichte role", Speaker: "Kurzgeschichte speaker"}},
 		},
@@ -457,7 +457,7 @@ func TestHTTPHandlerReturnsDistinctSearchOptionsForAvailableFolgen(t *testing.T)
 	want := SearchOptions{
 		Authors:       []string{"Ann", "Kurzgeschichte author", "Zed"},
 		ScriptAuthors: []string{"Alpha", "Writer"},
-		Collections:   []Collection{CollectionKurzgeschichten, CollectionSerie, CollectionSpecials},
+		Types:         []FolgeType{FolgeTypeKurzgeschichten, FolgeTypeSerie, FolgeTypeSpecials},
 		Speakers:      []string{"A speaker", "Kurzgeschichte speaker", "Zed speaker"},
 		Roles:         []string{"A role", "Kurzgeschichte role", "Zed role"},
 	}
@@ -471,9 +471,9 @@ func TestHTTPHandlerFiltersSearchOptionsByMinimumEpisodeOccurrences(t *testing.T
 	tomorrow := "2025-02-03"
 	folgen := []Folge{
 		{
-			ID:         1,
-			Collection: CollectionSerie,
-			Authors:    []string{"Author"},
+			ID:      1,
+			Type:    FolgeTypeSerie,
+			Authors: []string{"Author"},
 			VoiceRoles: []VoiceRole{
 				{Role: "Recurring role", Speaker: "Recurring speaker"},
 				{Role: "Recurring role", Speaker: "Recurring speaker"},
@@ -481,22 +481,22 @@ func TestHTTPHandlerFiltersSearchOptionsByMinimumEpisodeOccurrences(t *testing.T
 			},
 		},
 		{
-			ID:         1,
-			Collection: CollectionSerie,
+			ID:   1,
+			Type: FolgeTypeSerie,
 			VoiceRoles: []VoiceRole{
 				{Role: "One-off role", Speaker: "One-off speaker"},
 			},
 		},
 		{
-			ID:         2,
-			Collection: CollectionSerie,
+			ID:   2,
+			Type: FolgeTypeSerie,
 			VoiceRoles: []VoiceRole{
 				{Role: "Recurring role", Speaker: "Recurring speaker"},
 			},
 		},
 		{
 			ID:          3,
-			Collection:  CollectionSerie,
+			Type:        FolgeTypeSerie,
 			ReleaseDate: &tomorrow,
 			VoiceRoles: []VoiceRole{
 				{Role: "Hidden role", Speaker: "Hidden speaker"},
@@ -521,7 +521,7 @@ func TestHTTPHandlerFiltersSearchOptionsByMinimumEpisodeOccurrences(t *testing.T
 		Roles:         []string{"Recurring role"},
 		Authors:       []string{"Author"},
 		ScriptAuthors: []string{},
-		Collections:   []Collection{CollectionSerie},
+		Types:         []FolgeType{FolgeTypeSerie},
 	}
 	if !reflect.DeepEqual(options, want) {
 		t.Fatalf("search options = %+v, want %+v", options, want)
@@ -531,8 +531,8 @@ func TestHTTPHandlerFiltersSearchOptionsByMinimumEpisodeOccurrences(t *testing.T
 func TestHTTPHandlerSortsSpeakersAndRoles(t *testing.T) {
 	folgen := []Folge{
 		{
-			ID:         1,
-			Collection: CollectionSerie,
+			ID:   1,
+			Type: FolgeTypeSerie,
 			VoiceRoles: []VoiceRole{
 				{Role: "Common role", Speaker: "Common speaker"},
 				{Role: "Alpha role", Speaker: "Alpha speaker"},
@@ -540,16 +540,16 @@ func TestHTTPHandlerSortsSpeakersAndRoles(t *testing.T) {
 			},
 		},
 		{
-			ID:         2,
-			Collection: CollectionSerie,
+			ID:   2,
+			Type: FolgeTypeSerie,
 			VoiceRoles: []VoiceRole{
 				{Role: "Common role", Speaker: "Common speaker"},
 				{Role: "Zeta role", Speaker: "Zeta speaker"},
 			},
 		},
 		{
-			ID:         3,
-			Collection: CollectionSerie,
+			ID:   3,
+			Type: FolgeTypeSerie,
 			VoiceRoles: []VoiceRole{
 				{Role: "Common role", Speaker: "Common speaker"},
 				{Role: "Alpha role", Speaker: "Alpha speaker"},
@@ -571,7 +571,7 @@ func TestHTTPHandlerSortsSpeakersAndRoles(t *testing.T) {
 				Roles:         []string{"Common role", "Alpha role", "Zeta role", "Rare role"},
 				Authors:       []string{},
 				ScriptAuthors: []string{},
-				Collections:   []Collection{CollectionSerie},
+				Types:         []FolgeType{FolgeTypeSerie},
 			},
 		},
 		{
@@ -582,7 +582,7 @@ func TestHTTPHandlerSortsSpeakersAndRoles(t *testing.T) {
 				Roles:         []string{"Alpha role", "Common role", "Rare role", "Zeta role"},
 				Authors:       []string{},
 				ScriptAuthors: []string{},
-				Collections:   []Collection{CollectionSerie},
+				Types:         []FolgeType{FolgeTypeSerie},
 			},
 		},
 	} {
@@ -679,7 +679,7 @@ func TestHTTPHandlerHidesFolgenUntilOneDayAfterReleaseDate(t *testing.T) {
 		{ID: 2, ReleaseDate: &today},
 		{ID: 3, ReleaseDate: &tomorrow},
 		{ID: 4, ReleaseDate: nil},
-		{ID: 5, Collection: CollectionKurzgeschichten, ReleaseDate: &today, Authors: []string{"Hidden Kurzgeschichte author"}, VoiceRoles: []VoiceRole{{Role: "Hidden Kurzgeschichte role", Speaker: "Hidden Kurzgeschichte speaker"}}},
+		{ID: 5, Type: FolgeTypeKurzgeschichten, ReleaseDate: &today, Authors: []string{"Hidden Kurzgeschichte author"}, VoiceRoles: []VoiceRole{{Role: "Hidden Kurzgeschichte role", Speaker: "Hidden Kurzgeschichte speaker"}}},
 	}
 	handler := newHTTPHandlerWithClock(folgen, zerolog.New(io.Discard), func() time.Time {
 		return now

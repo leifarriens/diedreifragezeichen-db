@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const folge: Folge = {
   artwork: null,
   authors: [],
-  collection: "serie",
   cover: null,
   description: null,
   id: 1,
@@ -15,6 +14,7 @@ const folge: Folge = {
   streaming: {},
   title: "Der Super-Papagei",
   totalDuration: null,
+  type: "serie",
   voiceRoles: [],
   weblink: null,
 };

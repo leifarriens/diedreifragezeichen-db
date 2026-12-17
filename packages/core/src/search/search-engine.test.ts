@@ -5,7 +5,6 @@ import { createSearchEngine } from "./index";
 function createTestFolge(overrides = {}) {
   return {
     authors: [],
-    collection: "serie",
     communityRating: null,
     description: null,
     id: 1,
@@ -13,6 +12,7 @@ function createTestFolge(overrides = {}) {
     releaseDate: null,
     scriptAuthors: [],
     title: "Test episode",
+    type: "serie",
     voiceRoles: [],
     ...overrides,
   };
@@ -79,16 +79,16 @@ describe("createSearchEngine", () => {
         title: "Mondnacht",
       }),
       createTestFolge({
-        collection: "special",
         id: 3,
         releaseDate: "2002-01-01",
         title: "Vollmond",
+        type: "special",
       }),
     ];
     const searchEngine = await createSearchEngine(folgen);
 
     const result = await searchEngine.search({
-      filters: { collections: ["serie"], yearRange: { max: 2002, min: 2000 } },
+      filters: { types: ["serie"], yearRange: { max: 2002, min: 2000 } },
       limit: 1,
       sort: { by: "releaseDate", order: "DESC" },
       term: "mond",
@@ -156,10 +156,10 @@ describe("createSearchEngine", () => {
     const result = await searchEngine.search({
       filters: {
         authors: [],
-        collections: [],
         roles: ["The Guy"],
         scriptAuthors: [],
         speakers: [],
+        types: [],
       },
       sort: { by: "releaseDate", order: "DESC" },
       term: "episode",
@@ -183,10 +183,10 @@ describe("createSearchEngine", () => {
     ]);
     const filters = {
       authors: [],
-      collections: [],
       roles: [],
       scriptAuthors: [],
       speakers: [],
+      types: [],
     };
     const sort = { by: "releaseDate", order: "DESC" } as const;
 
@@ -201,7 +201,6 @@ describe("createSearchEngine", () => {
       ),
     ).toEqual({
       authors: [],
-      collection: "serie",
       communityRating: null,
       description: null,
       id: 1,
@@ -209,6 +208,7 @@ describe("createSearchEngine", () => {
       releaseDate: null,
       scriptAuthors: [],
       title: "Missing metadata episode",
+      type: "serie",
       voiceRoles: [],
     });
 
@@ -223,7 +223,6 @@ describe("createSearchEngine", () => {
       ),
     ).toEqual({
       authors: [],
-      collection: "serie",
       communityRating: null,
       description: "A description",
       id: 2,
@@ -231,6 +230,7 @@ describe("createSearchEngine", () => {
       releaseDate: "2000-01-01",
       scriptAuthors: [],
       title: "Zero metadata episode",
+      type: "serie",
       voiceRoles: [],
     });
   });

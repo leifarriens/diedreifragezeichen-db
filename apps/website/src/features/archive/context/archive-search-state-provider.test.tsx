@@ -26,11 +26,11 @@ afterEach(() => {
 });
 
 describe("ArchiveSearchStateProvider", () => {
-  it("reads and persists repeated collection filter parameters", () => {
+  it("reads Folgenart filters and persists them using the existing URL parameter", () => {
     window.history.replaceState(
       null,
       "",
-      "/?collections=serie&collections=specials",
+      "/?type=serie&type=specials",
     );
 
     render(
@@ -39,31 +39,31 @@ describe("ArchiveSearchStateProvider", () => {
       </ArchiveSearchStateProvider>,
     );
 
-    expect(screen.getByTestId("collections").textContent).toBe(
+    expect(screen.getByTestId("folge-types").textContent).toBe(
       '["serie","specials"]',
     );
     expect(screen.getByTestId("is-empty").textContent).toBe("false");
 
     fireEvent.click(screen.getByRole("button", { name: "Select specials" }));
     expect(
-      new URLSearchParams(window.location.search).getAll("collections"),
+      new URLSearchParams(window.location.search).getAll("type"),
     ).toEqual(["specials"]);
-    expect(screen.getByTestId("collections").textContent).toBe('["specials"]');
+    expect(screen.getByTestId("folge-types").textContent).toBe('["specials"]');
 
     fireEvent.click(screen.getByRole("button", { name: "Select both" }));
     expect(
-      new URLSearchParams(window.location.search).getAll("collections"),
+      new URLSearchParams(window.location.search).getAll("type"),
     ).toEqual(["serie", "specials"]);
     expect(screen.getByTestId("is-empty").textContent).toBe("false");
 
     fireEvent.click(screen.getByRole("button", { name: "Select all" }));
     expect(screen.getByTestId("is-empty").textContent).toBe("true");
 
-    window.history.replaceState(null, "", "/?collections=serie");
+    window.history.replaceState(null, "", "/?type=serie");
     act(() => {
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
-    expect(screen.getByTestId("collections").textContent).toBe('["serie"]');
+    expect(screen.getByTestId("folge-types").textContent).toBe('["serie"]');
     expect(screen.getByTestId("is-empty").textContent).toBe("false");
   });
 
@@ -122,7 +122,7 @@ describe("ArchiveSearchStateProvider", () => {
     window.history.replaceState(
       null,
       "",
-      "/?q=ghost&sort=oldest&yearFrom=2000&yearTo=2010&collections=serie&authors=Andr%C3%A9+Marx&roles=Hugenay&scriptAuthors=Andr%C3%A9+Minninger&speakers=Dorette+Hugo",
+      "/?q=ghost&sort=oldest&yearFrom=2000&yearTo=2010&type=serie&authors=Andr%C3%A9+Marx&roles=Hugenay&scriptAuthors=Andr%C3%A9+Minninger&speakers=Dorette+Hugo",
     );
 
     render(
@@ -137,7 +137,7 @@ describe("ArchiveSearchStateProvider", () => {
     expect(screen.getByTestId("archive-state").textContent).toBe(
       JSON.stringify({
         authors: [],
-        collections: [],
+        folgeTypes: [],
         roles: [],
         scriptAuthors: [],
         sort: "newest",
@@ -176,10 +176,10 @@ function ArchiveCriteriaSwitch() {
     <ArchiveBrowserSearchCriteria
       availableOptions={{
         authors: [],
-        collections: [],
         roles: [],
         scriptAuthors: [],
         speakers: [],
+        types: [],
       }}
       currentYear={currentYear}
       onChange={updateState}
@@ -193,13 +193,13 @@ function CollectionFilters() {
 
   return (
     <>
-      <output data-testid="collections">
-        {JSON.stringify(state.collections)}
+      <output data-testid="folge-types">
+        {JSON.stringify(state.folgeTypes)}
       </output>
       <output data-testid="is-empty">{isEmptySearchState.toString()}</output>
       <button
         onClick={() => {
-          updateState({ collections: ["specials"] });
+          updateState({ folgeTypes: ["specials"] });
         }}
         type="button"
       >
@@ -207,7 +207,7 @@ function CollectionFilters() {
       </button>
       <button
         onClick={() => {
-          updateState({ collections: ["serie", "specials"] });
+          updateState({ folgeTypes: ["serie", "specials"] });
         }}
         type="button"
       >
@@ -216,7 +216,7 @@ function CollectionFilters() {
       <button
         onClick={() => {
           updateState({
-            collections: ["serie", "specials", "kurzgeschichten"],
+            folgeTypes: ["serie", "specials", "kurzgeschichten"],
           });
         }}
         type="button"

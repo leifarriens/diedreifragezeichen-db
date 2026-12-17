@@ -13,7 +13,6 @@ beforeEach(async () => {
 const folge = {
   artwork: null,
   authors: [],
-  collection: "serie",
   cover: "https://example.com/cover.webp",
   description: null,
   id: 1,
@@ -28,6 +27,7 @@ const folge = {
   },
   title: "Der Super-Papagei",
   totalDuration: 3_000,
+  type: "serie",
   voiceRoles: [],
   weblink: "https://example.com/folge/1",
 } as const;

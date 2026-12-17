@@ -1,12 +1,12 @@
 package archive
 
-// Collection identifies a Folge collection exposed by the Archiv API.
-type Collection string
+// FolgeType identifies the type of Folge exposed by the Archiv API.
+type FolgeType string
 
 const (
-	CollectionSerie           Collection = "serie"
-	CollectionSpecials        Collection = "specials"
-	CollectionKurzgeschichten Collection = "kurzgeschichten"
+	FolgeTypeSerie           FolgeType = "serie"
+	FolgeTypeSpecials        FolgeType = "specials"
+	FolgeTypeKurzgeschichten FolgeType = "kurzgeschichten"
 )
 
 // Folge is one item returned by the archive API.
@@ -14,7 +14,7 @@ type Folge struct {
 	Number        *int64               `json:"number" tstype:"number | null,required"`
 	Title         string               `json:"title"`
 	ID            int64                `json:"id"`
-	Collection    Collection           `json:"collection"`
+	Type          FolgeType            `json:"type"`
 	Description   *string              `json:"description" tstype:"string | null,required"`
 	ReleaseDate   *string              `json:"releaseDate" tstype:"string | null,required"`
 	TotalDuration *int64               `json:"totalDuration" tstype:"number | null,required"`
@@ -35,11 +35,11 @@ type VoiceRole struct {
 
 // SearchOptions contains distinct values available for archive search filters.
 type SearchOptions struct {
-	Speakers      []string     `json:"speakers"`
-	Roles         []string     `json:"roles"`
-	Authors       []string     `json:"authors"`
-	ScriptAuthors []string     `json:"scriptAuthors"`
-	Collections   []Collection `json:"collections"`
+	Speakers      []string    `json:"speakers"`
+	Roles         []string    `json:"roles"`
+	Authors       []string    `json:"authors"`
+	ScriptAuthors []string    `json:"scriptAuthors"`
+	Types         []FolgeType `json:"types"`
 }
 
 // Streaming identifies an available streaming service and its URL.

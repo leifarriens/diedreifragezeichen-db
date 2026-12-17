@@ -1,7 +1,7 @@
 "use client";
 
-import type { Collection } from "@ddfdb/archiv/contracts";
 import type { SearchState } from "@ddfdb/client";
+import type { FolgeType } from "@ddfdb/core/search";
 import type { ReactNode } from "react";
 
 import { useSearchState } from "@ddfdb/client";
@@ -19,17 +19,17 @@ import {
 import type { ArchiveFilters } from "../archive-filters";
 
 import {
-  ARCHIVE_COLLECTIONS,
+  ARCHIVE_FOLGE_TYPES,
   FIRST_RELEASE_YEAR,
   readArchiveFilters,
   writeArchiveFilters,
 } from "../archive-filters";
 
 const ARCHIVE_ROUTE = "/";
-const ARCHIVE_DEFAULT_COLLECTIONS: Collection[] = [];
+const ARCHIVE_DEFAULT_FOLGE_TYPES: FolgeType[] = [];
 const SEARCH_STATE_FIELDS: readonly (keyof SearchState)[] = [
   "authors",
-  "collections",
+  "folgeTypes",
   "roles",
   "scriptAuthors",
   "speakers",
@@ -158,7 +158,7 @@ export function ArchiveSearchStateProvider({
   const resetArchiveState = useCallback(() => {
     const defaultState: SearchState = {
       ...initialState,
-      collections: ARCHIVE_DEFAULT_COLLECTIONS,
+      folgeTypes: ARCHIVE_DEFAULT_FOLGE_TYPES,
       yearRange: { max: currentYear, min: FIRST_RELEASE_YEAR },
     };
     stateRef.current = defaultState;
@@ -210,7 +210,7 @@ function filtersWithStateFields(
     ...(fields.includes("speakers") && { speakers: state.speakers }),
     ...(fields.includes("term") && { searchTerm: state.term }),
     ...(fields.includes("sort") && { sortOrder: state.sort }),
-    ...(fields.includes("collections") && { collections: state.collections }),
+    ...(fields.includes("folgeTypes") && { folgeTypes: state.folgeTypes }),
     ...(fields.includes("yearRange") && { yearRange: state.yearRange }),
   };
 }
@@ -230,10 +230,8 @@ function isEmptySearchState(state: SearchState, currentYear: number) {
     state.scriptAuthors.length === 0 &&
     state.speakers.length === 0 &&
     state.term === "" &&
-    (state.collections.length === 0 ||
-      ARCHIVE_COLLECTIONS.every((collection) =>
-        state.collections.includes(collection),
-      )) &&
+    (state.folgeTypes.length === 0 ||
+      ARCHIVE_FOLGE_TYPES.every((type) => state.folgeTypes.includes(type))) &&
     state.yearRange.min === FIRST_RELEASE_YEAR &&
     state.yearRange.max === currentYear
   );
@@ -242,7 +240,7 @@ function isEmptySearchState(state: SearchState, currentYear: number) {
 function stateFromFilters(filters: ArchiveFilters): SearchState {
   return {
     authors: filters.authors,
-    collections: filters.collections,
+    folgeTypes: filters.folgeTypes,
     roles: filters.roles,
     scriptAuthors: filters.scriptAuthors,
     sort:

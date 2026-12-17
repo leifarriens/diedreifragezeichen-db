@@ -34,7 +34,6 @@ describe("getFolgeListItems", () => {
   const folge = {
     artwork: "https://example.com/artwork.jpg",
     authors: ["Robert Arthur"],
-    collection: "serie",
     cover: "https://example.com/cover.jpg",
     description: "A full episode description",
     id: 1,
@@ -46,6 +45,7 @@ describe("getFolgeListItems", () => {
     },
     title: "Der Super-Papagei",
     totalDuration: 3600,
+    type: "serie",
     voiceRoles: [{ role: "Justus Jonas", speaker: "Oliver Rohrbeck" }],
     weblink: "https://example.com/episode",
   };
@@ -66,7 +66,6 @@ describe("getFolgeListItems", () => {
       {
         artwork: folge.artwork,
         authors: folge.authors,
-        collection: folge.collection,
         communityRating: { score: 4.5 },
         cover: folge.cover,
         id: folge.id,
@@ -75,6 +74,7 @@ describe("getFolgeListItems", () => {
         scriptAuthors: folge.scriptAuthors,
         title: folge.title,
         totalDuration: folge.totalDuration,
+        type: folge.type,
         voiceRoles: folge.voiceRoles,
       },
     ]);
@@ -150,7 +150,6 @@ describe("getFolgeWithCommunityRatingById", () => {
     const folge = {
       artwork: null,
       authors: [],
-      collection: "serie",
       cover: null,
       description: null,
       id: 1,
@@ -160,6 +159,7 @@ describe("getFolgeWithCommunityRatingById", () => {
       streaming: {},
       title: "Der Super-Papagei",
       totalDuration: null,
+      type: "serie",
       voiceRoles: [],
       weblink: null,
     } as const;

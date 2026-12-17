@@ -1,8 +1,8 @@
-import type { Collection } from "@ddfdb/archiv/contracts";
+import type { FolgeType } from "@ddfdb/core/search";
 
 export const FIRST_RELEASE_YEAR = 1979;
 
-export const ARCHIVE_COLLECTIONS: readonly Collection[] = [
+export const ARCHIVE_FOLGE_TYPES: readonly FolgeType[] = [
   "serie",
   "specials",
   "kurzgeschichten",
@@ -10,7 +10,7 @@ export const ARCHIVE_COLLECTIONS: readonly Collection[] = [
 
 export interface ArchiveFilters {
   authors: string[];
-  collections: Collection[];
+  folgeTypes: FolgeType[];
   roles: string[];
   scriptAuthors: string[];
   searchTerm: string;
@@ -36,7 +36,7 @@ export function readArchiveFilters(
 
   return {
     authors: readList(params, "authors"),
-    collections: readCollections(params),
+    folgeTypes: readFolgeTypes(params),
     roles: readList(params, "roles"),
     scriptAuthors: readList(params, "scriptAuthors"),
     searchTerm: params.get("q") ?? "",
@@ -75,10 +75,11 @@ export function writeArchiveFilters(
     else params.set(key, value);
   }
 
-  for (const collection of ARCHIVE_COLLECTIONS) {
-    params.delete(collection);
+  for (const type of ARCHIVE_FOLGE_TYPES) {
+    params.delete(type);
   }
-  writeList(params, "collections", normalizeCollections(filters.collections));
+  params.delete("collections");
+  writeList(params, "type", normalizeFolgeTypes(filters.folgeTypes));
   writeList(params, "authors", filters.authors);
   writeList(params, "roles", filters.roles);
   writeList(params, "scriptAuthors", filters.scriptAuthors);
@@ -87,28 +88,28 @@ export function writeArchiveFilters(
   return params.toString();
 }
 
-function isCollection(value: string): value is Collection {
-  return (
-    value === "serie" || value === "specials" || value === "kurzgeschichten"
-  );
+function isFolgeType(value: string): value is FolgeType {
+  return value === "serie" || value === "specials" || value === "kurzgeschichten";
 }
 
-function normalizeCollections(values: string[]): Collection[] {
-  const selected = new Set(values.filter(isCollection));
-  return ARCHIVE_COLLECTIONS.filter((collection) => selected.has(collection));
+function normalizeFolgeTypes(values: string[]): FolgeType[] {
+  const selected = new Set(values.filter(isFolgeType));
+  return ARCHIVE_FOLGE_TYPES.filter((type) => selected.has(type));
 }
 
-function readCollections(params: URLSearchParams): Collection[] {
-  if (params.has("collections")) {
-    return normalizeCollections(params.getAll("collections"));
+function readFolgeTypes(params: URLSearchParams): FolgeType[] {
+  if (params.has("type") || params.has("collections")) {
+    return normalizeFolgeTypes(
+      params.has("type") ? params.getAll("type") : params.getAll("collections"),
+    );
   }
 
   const excluded = new Set(
-    ARCHIVE_COLLECTIONS.filter((collection) => params.get(collection) === "0"),
+    ARCHIVE_FOLGE_TYPES.filter((type) => params.get(type) === "0"),
   );
   return excluded.size === 0
     ? []
-    : ARCHIVE_COLLECTIONS.filter((collection) => !excluded.has(collection));
+    : ARCHIVE_FOLGE_TYPES.filter((type) => !excluded.has(type));
 }
 
 function readList(params: URLSearchParams, key: string): string[] {

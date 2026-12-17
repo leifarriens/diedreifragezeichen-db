@@ -6,16 +6,15 @@ import { ArchivApi, ArchivApiError } from "./index";
 
 const searchOptions: SearchOptions = {
   authors: ["Robert Arthur"],
-  collections: ["serie", "specials", "kurzgeschichten"],
   roles: ["Justus Jonas"],
   scriptAuthors: ["H. G. Francis"],
   speakers: ["Oliver Rohrbeck"],
+  types: ["serie", "specials", "kurzgeschichten"],
 };
 
 const folge: Folge = {
   artwork: null,
   authors: ["Robert Arthur"],
-  collection: "serie",
   cover: null,
   description: null,
   id: 1,
@@ -27,6 +26,7 @@ const folge: Folge = {
   },
   title: "Der Super-Papagei",
   totalDuration: 3000,
+  type: "serie",
   voiceRoles: [{ role: "Justus Jonas", speaker: "Oliver Rohrbeck" }],
   weblink: null,
 };
@@ -60,8 +60,8 @@ describe("ArchivApi", () => {
   it("accepts Kurzgeschichten in episode responses", async () => {
     const kurzgeschichte: Folge = {
       ...folge,
-      collection: "kurzgeschichten",
       number: null,
+      type: "kurzgeschichten",
     };
     await expect(setup([kurzgeschichte]).api.getFolgen()).resolves.toEqual([
       kurzgeschichte,
@@ -83,10 +83,10 @@ describe("ArchivApi", () => {
   it("accepts empty search option lists", async () => {
     const emptyOptions: SearchOptions = {
       authors: [],
-      collections: [],
       roles: [],
       scriptAuthors: [],
       speakers: [],
+      types: [],
     };
     await expect(setup(emptyOptions).api.getSearchOptions()).resolves.toEqual(
       emptyOptions,
@@ -98,7 +98,7 @@ describe("ArchivApi", () => {
     {},
     { ...searchOptions, speakers: [1] },
     { ...searchOptions, scriptAuthors: "author" },
-    { ...searchOptions, collections: ["kids"] },
+    { ...searchOptions, types: ["kids"] },
   ])("rejects malformed search options %j", async (payload) => {
     await expect(setup(payload).api.getSearchOptions()).rejects.toMatchObject({
       code: "invalid-response",
@@ -119,12 +119,12 @@ describe("ArchivApi", () => {
     const payload: Folge = {
       ...folge,
       authors: [],
-      collection: "specials",
       number: null,
       releaseDate: null,
       scriptAuthors: [],
       streaming: {},
       totalDuration: null,
+      type: "specials",
       voiceRoles: [],
     };
     await expect(setup(payload).api.getFolgeById(1)).resolves.toEqual(payload);
@@ -295,7 +295,7 @@ describe("ArchivApi", () => {
     ["title", null],
     ["number", "1"],
     ["number", 1.5],
-    ["collection", "kids"],
+    ["type", "kids"],
     ["description", 1],
     ["releaseDate", false],
     ["totalDuration", "3000"],

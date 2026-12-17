@@ -16,8 +16,8 @@ export function FolgenBadge({ folge }: FolgenBadgeProps) {
     );
   }
 
-  if (folge.collection === "specials") {
-    searchParams.set("collections", "specials");
+  if (folge.type === "specials") {
+    searchParams.set("type", "specials");
 
     return (
       <Link href={`/?${searchParams.toString()}`}>
@@ -26,8 +26,8 @@ export function FolgenBadge({ folge }: FolgenBadgeProps) {
     );
   }
 
-  if (folge.collection === "kurzgeschichten") {
-    searchParams.set("collections", "kurzgeschichten");
+  if (folge.type === "kurzgeschichten") {
+    searchParams.set("type", "kurzgeschichten");
 
     return (
       <Link href={`/?${searchParams.toString()}`}>

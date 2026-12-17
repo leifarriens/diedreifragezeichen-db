@@ -1,5 +1,5 @@
 import type { Folge } from "@ddfdb/archiv/contracts";
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 
 import { Separator } from "@base-ui/react/separator";
 import { type FolgeWithCommunityRating } from "@ddfdb/core";
@@ -20,7 +20,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { cache, Suspense } from "react";
 import { cn } from "tailwind-variants";
 
-import { SITE_NAME, SITE_URL } from "@/app/constants";
+import { SITE_URL } from "@/app/constants";
 import { Card } from "@/components/ui/card";
 import { ExpandableCard } from "@/components/ui/card/expandable-card";
 import { ExternalLink } from "@/components/ui/external-link/external-link";
@@ -70,11 +70,11 @@ const getCachedPageData = cache(async (id: string) => {
   return folge;
 });
 
-export default async function FolgePage({
-  params,
-}: {
+interface Props {
   params: Promise<{ id: string }>;
-}) {
+}
+
+export default async function FolgePage({ params }: Props) {
   const { id } = await params;
 
   const folge = await getCachedPageData(id);
@@ -82,27 +82,27 @@ export default async function FolgePage({
   return <Folge folge={folge} />;
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata(
+  { params }: Props,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
   const { id } = await params;
 
   const folge = await getCachedPageData(id);
 
-  const title = folge.number
-    ? `Folge ${folge.number.toString()} ${folge.title}`
-    : folge.title;
+  const title = getFolgenPageTitle(folge);
 
   const ogImageWidth: ImageSize = 640;
+  const url = `${SITE_URL}/folge/${folge.id.toString()}`;
+  const { openGraph } = await parent;
 
   return {
     alternates: {
-      canonical: `${SITE_URL}/folge/${folge.id.toString()}`,
+      canonical: url,
     },
     description: folge.description,
     openGraph: {
+      ...openGraph,
       description: folge.description ?? undefined,
       images: folge.cover
         ? {
@@ -110,9 +110,8 @@ export async function generateMetadata({
             width: ogImageWidth,
           }
         : undefined,
-      siteName: SITE_NAME,
       title,
-      url: `${SITE_URL}/folge/${folge.id.toString()}`,
+      url,
     },
     title,
   };
@@ -156,7 +155,7 @@ async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
 
   return (
     <>
-      <main className="flex-1">
+      <main>
         <Wrapper className="max-w-7xl">
           <div className="grid justify-center md:mt-8 md:grid-cols-2 md:gap-x-12 md:px-8 lg:gap-x-16">
             <FolgenCover
@@ -343,17 +342,19 @@ async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
                         <tr>
                           <td className="break-words">
                             Buch:{" "}
-                            {authors.map((author) => (
-                              <Link
-                                className="text-neutral-300 hover:text-neutral-100"
-                                href={{
-                                  pathname: "/",
-                                  query: { authors: author },
-                                }}
-                                key={author}
-                              >
-                                {author}
-                              </Link>
+                            {authors.map((author, index) => (
+                              <span key={author}>
+                                {index > 0 && ", "}
+                                <Link
+                                  className="text-neutral-300 hover:text-neutral-100"
+                                  href={{
+                                    pathname: "/",
+                                    query: { authors: author },
+                                  }}
+                                >
+                                  {author}
+                                </Link>
+                              </span>
                             ))}
                           </td>
                         </tr>
@@ -363,17 +364,19 @@ async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
                         <tr>
                           <td className="break-words">
                             Drehbuch:{" "}
-                            {scriptAuthors.map((scriptAuthor) => (
-                              <Link
-                                className="text-neutral-300 hover:text-neutral-100"
-                                href={{
-                                  pathname: "/",
-                                  query: { scriptAuthors: scriptAuthor },
-                                }}
-                                key={scriptAuthor}
-                              >
-                                {scriptAuthors}
-                              </Link>
+                            {scriptAuthors.map((scriptAuthor, index) => (
+                              <span key={scriptAuthor}>
+                                {index > 0 && ", "}
+                                <Link
+                                  className="text-neutral-300 hover:text-neutral-100"
+                                  href={{
+                                    pathname: "/",
+                                    query: { scriptAuthors: scriptAuthor },
+                                  }}
+                                >
+                                  {scriptAuthor}
+                                </Link>
+                              </span>
                             ))}
                           </td>
                         </tr>
@@ -394,4 +397,10 @@ async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
       {background && <PageBackground animate imageUrl={background} />}
     </>
   );
+}
+
+function getFolgenPageTitle(folge: FolgeWithCommunityRating) {
+  return folge.number
+    ? `Folge ${folge.number.toString()} ${folge.title}`
+    : folge.title;
 }

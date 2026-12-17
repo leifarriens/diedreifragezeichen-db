@@ -64,7 +64,6 @@ vi.mock("@/features/folgen/components/folgen-grid", () => ({
 const folgen: FolgeWithCommunityRating[] = [1, 2, 3].map((id) => ({
   artwork: null,
   authors: [],
-  collection: "serie",
   communityRating: null,
   cover: null,
   description: null,
@@ -75,6 +74,7 @@ const folgen: FolgeWithCommunityRating[] = [1, 2, 3].map((id) => ({
   streaming: {},
   title: `Folge ${String(id)}`,
   totalDuration: null,
+  type: "serie",
   voiceRoles: [],
   weblink: null,
 }));

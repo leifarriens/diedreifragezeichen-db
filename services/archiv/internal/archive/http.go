@@ -157,19 +157,19 @@ func buildSearchOptions(
 		Roles:         []string{},
 		Authors:       []string{},
 		ScriptAuthors: []string{},
-		Collections:   []Collection{},
+		Types:         []FolgeType{},
 	}
 	speakerEpisodes := make(map[string]map[int64]struct{})
 	roleEpisodes := make(map[string]map[int64]struct{})
 	authors := make(map[string]struct{})
 	scriptAuthors := make(map[string]struct{})
-	collections := make(map[Collection]struct{})
+	types := make(map[FolgeType]struct{})
 
 	for _, folge := range folgen {
 		if !isAvailableInArchive(folge, now) {
 			continue
 		}
-		collections[folge.Collection] = struct{}{}
+		types[folge.Type] = struct{}{}
 		for _, author := range folge.Authors {
 			if strings.TrimSpace(author) != "" {
 				authors[author] = struct{}{}
@@ -200,11 +200,11 @@ func buildSearchOptions(
 	options.Roles = sortedStringsWithMinimumCount(roleEpisodes, minOccurrences, sortBy)
 	options.Authors = sortedStrings(authors)
 	options.ScriptAuthors = sortedStrings(scriptAuthors)
-	for collection := range collections {
-		options.Collections = append(options.Collections, collection)
+	for folgeType := range types {
+		options.Types = append(options.Types, folgeType)
 	}
-	sort.Slice(options.Collections, func(i, j int) bool {
-		return options.Collections[i] < options.Collections[j]
+	sort.Slice(options.Types, func(i, j int) bool {
+		return options.Types[i] < options.Types[j]
 	})
 	return options
 }
