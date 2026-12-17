@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { cn } from "tailwind-variants";
 
-import { Button } from "@/components/ui/button/button";
+import { Button } from "@/components/ui/button";
 import { useArchiveSearchState } from "@/features/archive/context/archive-search-state-provider";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { GlobalSearchInput } from "@/features/global-search/components/global-search-input";

@@ -5,7 +5,7 @@ import { l } from "@ddfdb/core/labels";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { Button, buttonVariants } from "@/components/ui/button/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { backdropVariants } from "@/components/ui/shared/backdrop";
 import { useDeleteAccount } from "@/features/auth/hooks/use-auth";
 
