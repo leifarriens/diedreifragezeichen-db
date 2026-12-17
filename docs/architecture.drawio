@@ -1,0 +1,91 @@
+<mxfile host="65bd71144e" scale="1" border="32">
+    <diagram name="Data flows" id="0">
+        <mxGraphModel dx="1884" dy="1337" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1250" background="#ffffff" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="up" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef0c7;strokeColor=#667085;fontSize=14;" value="dreimetadaten upstream&#xa;SQL dump (GitHub)" vertex="1">
+                    <mxGeometry height="80" width="240" x="40" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="sqlite" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fadf;strokeColor=#667085;fontSize=14;" value="Archiv local SQLite&#xa;rebuildable metadata copy" vertex="1">
+                    <mxGeometry height="80" width="240" x="440" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="archiv" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fadf;strokeColor=#667085;fontSize=14;" value="Archiv service (Go)&#xa;read-only JSON API&#xa;/folgen, /folgen/{id}, search options" vertex="1">
+                    <mxGeometry height="100" width="300" x="840" y="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="webserver" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#667085;fontSize=14;" value="Website server (Next.js)&#xa;server queries + rendering&#xa;/api/v0/folgen" vertex="1">
+                    <mxGeometry height="110" width="300" x="420" y="490" as="geometry"/>
+                </mxCell>
+                <mxCell id="browser" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#667085;fontSize=14;" value="Website browser&#xa;rendered pages + client components&#xa;metadata + personal state" vertex="1">
+                    <mxGeometry height="110" width="300" x="420" y="850" as="geometry"/>
+                </mxCell>
+                <mxCell id="mobile" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#667085;fontSize=14;" value="Expo mobile client&#xa;queries + presentation&#xa;metadata + ratings + personal state" vertex="1">
+                    <mxGeometry height="110" width="330" x="990" y="850" as="geometry"/>
+                </mxCell>
+                <mxCell id="api" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#667085;fontSize=14;" value="Website server: user API&#xa;tRPC /api/trpc + Better Auth /api/auth/*&#xa;authenticated user, repositories" vertex="1">
+                    <mxGeometry height="110" width="330" x="990" y="490" as="geometry"/>
+                </mxCell>
+                <mxCell id="pg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce7f3;strokeColor=#667085;fontSize=14;" value="PostgreSQL&#xa;accounts, sessions, bookmarks,&#xa;listened state, ratings" vertex="1">
+                    <mxGeometry height="110" width="260" x="1450" y="490" as="geometry"/>
+                </mxCell>
+                <mxCell id="mongo" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f2f4f7;strokeColor=#667085;fontSize=14;" value="Legacy MongoDB&#xa;legacy Folge ID lookup" vertex="1">
+                    <mxGeometry height="80" width="240" x="40" y="500" as="geometry"/>
+                </mxCell>
+                <mxCell id="note" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#667085;fontSize=14;dashed=1;" value="Arrows show data returned or persisted; bidirectional arrows include requests and responses.&#xa;Metadata and user state remain separate; clients combine data by Folge ID.&#xa;Shared contracts and clients are code dependencies, not runtime data stores." vertex="1">
+                    <mxGeometry height="80" width="900" x="400" y="1100" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" edge="1" parent="1" source="up" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#b54708;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="sqlite" value="SQL dump / import">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e2" edge="1" parent="1" source="sqlite" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#039855;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="archiv" value="load catalog">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" edge="1" parent="1" source="archiv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#039855;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.35;exitY=1;entryX=0.5;entryY=0;" target="webserver" value="archive JSON: Folgen + search options">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="945" y="320"/>
+                            <mxPoint x="570" y="320"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e4" edge="1" parent="1" source="archiv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#039855;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" target="mobile" value="archive JSON: metadata + search options">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1770" y="160"/>
+                            <mxPoint x="1770" y="905"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e5" edge="1" parent="1" source="webserver" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#175cd3;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="browser" value="HTML / RSC + /api/v0/folgen">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e6" edge="1" parent="1" source="browser" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#6941c6;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.7;startArrow=block;startFill=1;" target="api" value="tRPC + auth">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="810" y="905"/>
+                            <mxPoint x="810" y="567"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e7" edge="1" parent="1" source="mobile" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#6941c6;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.5;entryY=1;startArrow=block;startFill=1;" target="api" value="tRPC + auth">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e8" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#c11574;fontSize=12;labelBackgroundColor=#ffffff;startArrow=block;startFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=block;startFill=1;" target="pg" value="Drizzle reads / writes">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e9" edge="1" parent="1" source="pg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#c11574;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=1;entryY=0.25;" target="webserver" value="server queries: ratings / user data">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1580" y="380"/>
+                            <mxPoint x="750" y="380"/>
+                            <mxPoint x="750" y="517"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e10" edge="1" parent="1" source="mongo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#667085;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="webserver" value="legacy ID lookup">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

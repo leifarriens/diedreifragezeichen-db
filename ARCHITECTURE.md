@@ -1,86 +1,33 @@
 # Architecture
 
-DDFDB has two separate data domains: public episode metadata and user-owned data. Episodes are called **Folgen** (singular: **Folge**) throughout the project.
+DDFDB separates public episode metadata from user-owned data. Episodes are called **Folgen** (singular: **Folge**). The [editable architecture diagram](docs/architecture.drawio) shows the services, clients, and presentation data flows.
 
-The website and mobile app consume both domains, but each domain has its own API and database. Archiv is the source of public Folge metadata; PostgreSQL is the source of user accounts and application-owned user data.
+![DDFDB architecture and data flows](docs/architecture.png)
 
-## Data flow
+## Data domains
 
-```text
-Upstream dreimetadaten SQL dump
-  |
-  v
-Archiv service (Go) -> local SQLite database
-  ^
-  | HTTP GET /folgen and /folgen/{id} via fetch clients
-  |
-Website (Next.js) / Mobile app (Expo)
-  |
-  | User API: tRPC /api/trpc
-  | Authentication: Better Auth /api/auth/*
-  v
-Website server -> Drizzle -> PostgreSQL
-```
+- **Public metadata:** The standalone [Archiv service](services/archiv/README.md) imports the upstream dreimetadaten SQL dump into a rebuildable local SQLite database. It serves read-only JSON, including `/folgen`, `/folgen/{id}` and `/search-options`. It refreshes in the background and continues serving the last valid catalog if refresh fails. See the [field inventory](services/archiv/AVAILABLE_FIELDS.md) for what the API exposes.
+- **User data:** PostgreSQL stores accounts, sessions, bookmarks, listened state and ratings. The [user API](packages/user-api/src/index.ts) is a tRPC router hosted by the Next.js website, alongside Better Auth. Website server code can call the router directly; browsers and mobile use HTTP. Community ratings are public; personal operations require authentication.
+- **Legacy data:** The website uses [legacy MongoDB access](packages/legacy-api/src/index.ts) to resolve old Folge URLs. It is not the public metadata source.
 
-The user API is a separate logical API from Archiv, but it is currently hosted inside the website's Next.js server, not in a standalone service. Website server-side code can also call the user router directly without an HTTP round trip.
+## Presentation and code ownership
 
-## Public metadata: Archiv
+The website combines Archiv metadata with community ratings on the server and delivers rendered pages and list data to the browser. The Expo app fetches Archiv metadata directly and combines it with community ratings from the user API. Both clients use the user API for personal state.
 
-[`services/archiv`](services/archiv/README.md) is a standalone Go service. It automatically downloads the upstream dreimetadaten SQL dump and imports it into a local SQLite database. The SQLite database is a rebuildable copy of upstream metadata, not a store for user data.
+- The shared Archiv fetch client is in [`packages/client`](packages/client/src/archiv); its website and mobile adapters are [`archiv-api.ts`](apps/website/src/server/archiv-api.ts) and [`archiv.ts`](apps/mobile/src/api/archiv.ts).
+- Archiv owns the generated [TypeScript metadata contract](services/archiv/generated/folge.ts). Change the Go model and regenerate it rather than editing the generated file.
+- [`packages/user-api`](packages/user-api/src/index.ts) owns the tRPC contract. The website supplies server-side repositories; [`packages/db`](packages/db/README.md) owns the PostgreSQL schema and migrations.
 
-At startup, Archiv loads its local database, or downloads an initial copy if none is valid. It checks upstream in the background every 23 hours by default, validates a replacement, and atomically swaps the in-memory catalog. If refresh fails, it retries while serving the last valid data. Freshness is best effort during an upstream outage.
+## Boundaries
 
-Archiv exposes read-only JSON endpoints:
-
-- `GET /folgen`: the catalog of supported Folgen, currently the `serie` and `specials` collections.
-- `GET /folgen/{id}`: one Folge by its upstream `ids.dreimetadaten` ID.
-- `GET /healthz`: service health.
-
-Metadata includes titles, descriptions, release dates, durations, cover artwork, streaming links, authors, script authors, and voice roles. Although SQLite contains the upstream metadata, the HTTP API does not expose every upstream field or collection. See the [field inventory](services/archiv/AVAILABLE_FIELDS.md) for details.
-
-Both apps use small `fetch` clients rather than accessing SQLite or routing metadata through the user API:
-
-- Website: [`apps/website/src/lib/archiv-api.ts`](apps/website/src/lib/archiv-api.ts), configured with `DDFDB_ARCHIV_API_URL`.
-- Mobile: [`apps/mobile/src/api/archiv.ts`](apps/mobile/src/api/archiv.ts), configured with `EXPO_PUBLIC_DDFDB_ARCHIV_API_URL`.
-
-The shared TypeScript `Folge` contract is generated from the Go model in `services/archiv/internal/archive/folge.go`, checked in at `services/archiv/generated/folge.ts`, and imported as `@ddfdb/archiv/contracts`. Change the source model and regenerate the contract; do not hand-edit generated files.
-
-## User data: user API and PostgreSQL
-
-The user API owns application-level reads and writes for user-specific data. Its intended scope includes user profiles, ratings, bookmarks, and other personal state. These belong in PostgreSQL, not in Archiv's SQLite database.
-
-The relevant components are:
-
-| Component                                                                 | Responsibility                                                                                         |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [`packages/user-api`](packages/user-api/src/index.ts) (`@ddfdb/user-api`) | Shared tRPC router, input validation, authenticated procedure boundary, and exported `AppRouter` type. |
-| [`apps/website`](apps/website/README.md)                                  | Hosts `/api/trpc` and `/api/auth/*`, resolves sessions, and provides the website UI.                   |
-| [`packages/db`](packages/db/README.md) (`@ddfdb/db`)                      | Server-side PostgreSQL connection, Drizzle schema, and versioned SQL migrations.                       |
-| Better Auth                                                               | Account creation, sign-in, and session management, persisted through its Drizzle adapter.              |
-
-The website resolves the Better Auth session and passes the authenticated user into the tRPC context. Protected procedures reject unauthenticated requests. User-owned operations must also enforce ownership on the server; authentication alone does not authorize access to another user's records.
-
-Both apps share the user API's TypeScript contract. The mobile tRPC client lives in [`apps/mobile/src/api/user-api.ts`](apps/mobile/src/api/user-api.ts) and uses `EXPO_PUBLIC_DDFDB_API_URL`. Website tRPC clients and server callers live in `apps/website/src/trpc`.
-
-### Current implementation versus intended scope
-
-Today, the Drizzle schema defines Better Auth's `user`, `session`, `account`, and `verification` tables. The `user` table includes basic profile fields such as name and image. The user router currently exposes an authenticated `user.me` query.
-
-Ratings, bookmarks, and additional profile features are part of the intended user-data domain, but their tables and API operations are not implemented yet. Add their schema and migrations in `packages/db` and their user-facing operations in `packages/user-api`, with server-side database wiring in the website host as needed.
-
-## Boundaries for contributors and coding agents
-
-- **Keep metadata and user state separate.** Do not store accounts, ratings, or bookmarks in Archiv, and do not make PostgreSQL a second authoritative catalog of Folge metadata.
-- **Use APIs from clients.** Mobile and browser code must not import database connections or receive PostgreSQL credentials. Database access belongs on the server.
-- **Use the archive ID to associate user state with a Folge.** The upstream Folge `id` is the API identifier; episode `number` is display metadata, not the identity. SQLite and PostgreSQL are separate databases, so there is no cross-database foreign key. Any existence validation must happen at the application boundary.
-- **Keep schemas and contracts in their owning packages.** Archiv owns the metadata contract; `packages/user-api` owns the tRPC contract; `packages/db` owns the PostgreSQL schema and migrations.
-- **Keep shared utilities independent of persistence.** [`packages/core`](packages/core/src/index.ts) contains cross-app utilities, currently date helpers, rather than API hosting or database code.
-- **Preserve independent metadata access.** Browsing the public archive does not require a user account or a call to the user API.
+- Keep metadata and user state separate. Do not store user data in Archiv or create a second authoritative Folge catalog in PostgreSQL.
+- Associate user state with the upstream Folge `id`, not its display `number`. There is no cross-database foreign key; existence validation belongs at the application boundary.
+- Keep database connections and credentials on the server. Authenticated operations must enforce ownership, not just authentication.
+- Public archive browsing must remain independent of a user account and the user API.
 
 ## Further reading
 
-- [Archiv setup, configuration, and deployment](services/archiv/README.md)
-- [PostgreSQL setup and migration workflow](packages/db/README.md)
-- [Website and user API setup](apps/website/README.md)
-- [Mobile app](apps/mobile/README.md)
+- [Archiv setup and deployment](services/archiv/README.md)
+- [PostgreSQL setup and migrations](packages/db/README.md)
+- [Website](apps/website/README.md) and [mobile app](apps/mobile/README.md)
 - [Agent guidelines and verification commands](AGENTS.md)
