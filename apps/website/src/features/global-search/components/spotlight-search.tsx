@@ -1,5 +1,7 @@
 "use client";
 
+import type { FolgeListItem } from "@ddfdb/client";
+
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Dialog } from "@base-ui/react/dialog";
 import { l } from "@ddfdb/core/labels";
@@ -9,8 +11,6 @@ import { useRef, useState } from "react";
 import { LoadingIndicator } from "@/components/ui/loading-indicator/loading-indicator";
 import { backdropVariants } from "@/components/ui/shared/backdrop";
 import { FolgenCover } from "@/features/folgen/components/folgen-cover";
-
-import type { GlobalSearchResult } from "../contracts";
 
 import { useGlobalSearch } from "../hooks/use-global-search";
 import { useSearchShortcut } from "../hooks/use-search-shortcut";
@@ -157,7 +157,7 @@ export function SpotlightSearch({ className, platform }: SpotlightSearchProps) {
                     : null}
                 </Autocomplete.Empty>
                 <Autocomplete.List className="max-h-92 overflow-y-auto">
-                  {(result: GlobalSearchResult) => (
+                  {(result: FolgeListItem) => (
                     <Link
                       href={`/folge/${result.id.toString()}`}
                       key={result.id}

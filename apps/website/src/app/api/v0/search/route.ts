@@ -1,13 +1,15 @@
+import type { FolgeWithCommunityRating } from "@ddfdb/core";
+
 import { createSearchEngine } from "@ddfdb/core/search";
 import { NextRequest, NextResponse } from "next/server";
 import * as z from "zod";
 
-import type { SearchResponse } from "@/features/global-search/contracts";
+import type { ErrorResponseV0 } from "@/features/api/contracts";
 
 import { normalizeSearchQuery } from "@/features/global-search/utils";
 import { getAllFolgenWithCommunityRatings } from "@/server/queries/folgen";
 
-const searchQueryParams = z.object({
+const searchParamsSchema = z.object({
   q: z
     .string()
     .max(100)
@@ -15,24 +17,26 @@ const searchQueryParams = z.object({
     .pipe(z.string().min(2)),
 });
 
-type SearchApiResponse = SearchErrorResponse | SearchResponse;
+type SearchResponseV0 =
+  ErrorResponseV0<typeof searchParamsSchema> | SearchSuccessResponseV0;
 
-interface SearchErrorResponse {
-  errors: z.core.$ZodFlattenedError<
-    z.output<typeof searchQueryParams>
-  >["fieldErrors"];
+interface SearchSuccessResponseV0 {
+  results: Pick<
+    FolgeWithCommunityRating,
+    "cover" | "id" | "number" | "title"
+  >[];
 }
 
 export async function GET(
   request: NextRequest,
-): Promise<NextResponse<SearchApiResponse>> {
+): Promise<NextResponse<SearchResponseV0>> {
   const searchParams = Object.fromEntries(request.nextUrl.searchParams);
-  const result = searchQueryParams.safeParse(searchParams);
+  const result = searchParamsSchema.safeParse(searchParams);
 
   if (!result.success) {
     return NextResponse.json(
       {
-        errors: z.flattenError(result.error).fieldErrors,
+        errors: z.flattenError(result.error),
       },
       {
         headers: {

@@ -1,7 +1,7 @@
 import { useDebouncedValue } from "@ddfdb/client/utils";
 import { useQuery } from "@tanstack/react-query";
 
-import type { SearchResponse } from "../contracts";
+import type { FolgenResponseV0 } from "@/app/api/v0/folgen/route";
 
 import { normalizeSearchQuery } from "../utils";
 
@@ -17,13 +17,13 @@ export function useGlobalSearch(
   return useQuery({
     enabled: enabled && normalizedQuery.length > 2,
     queryFn: ({ signal }) => search(normalizedQuery, signal),
-    queryKey: ["search", normalizedQuery],
+    queryKey: ["global-search", normalizedQuery],
     staleTime: 24 * 60 * 60 * 1000, // 24 hours
   });
 }
 
 async function search(query: string, signal: AbortSignal) {
-  const res = await fetch(`/api/v0/search?q=${encodeURIComponent(query)}`, {
+  const res = await fetch(`/api/v0/folgen?q=${encodeURIComponent(query)}`, {
     signal,
   });
 
@@ -31,7 +31,11 @@ async function search(query: string, signal: AbortSignal) {
     throw new Error("Failed to fetch search results");
   }
 
-  const data = (await res.json()) as Partial<SearchResponse>;
+  const data = (await res.json()) as FolgenResponseV0;
 
-  return Array.isArray(data.results) ? data.results : [];
+  if ("errors" in data) {
+    throw new Error("Search returned errors");
+  }
+
+  return data.items;
 }

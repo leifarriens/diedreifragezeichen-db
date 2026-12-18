@@ -3,12 +3,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { getAllFolgenWithCommunityRatings, searchFolgen } = vi.hoisted(() => ({
   getAllFolgenWithCommunityRatings: vi.fn(),
-  searchFolgen: vi.fn<
-    (term: string) => Promise<{ cover: null | string; id: number; number: number; title: string }[]>
-  >(),
+  searchFolgen:
+    vi.fn<
+      (
+        term: string,
+      ) => Promise<
+        { cover: null | string; id: number; number: number; title: string }[]
+      >
+    >(),
 }));
 
-vi.mock("@/server/queries/folgen", () => ({ getAllFolgenWithCommunityRatings }));
+vi.mock("@/server/queries/folgen", () => ({
+  getAllFolgenWithCommunityRatings,
+}));
 vi.mock("@ddfdb/core/search", () => ({
   createSearchEngine: vi.fn(() => ({
     search: async ({ term }: { term: string }) => ({
@@ -55,7 +62,7 @@ describe("GET /api/v0/search", () => {
 
       expect(response.status).toBe(400);
       await expect(response.json()).resolves.toMatchObject({
-        errors: { q: [expect.any(String)] },
+        errors: { fieldErrors: { q: [expect.any(String)] } },
       });
       expect(searchFolgen).not.toHaveBeenCalled();
     },

@@ -15,9 +15,7 @@ Start with the [architecture overview](ARCHITECTURE.md) to understand the Archiv
 - Rate episodes and see community ratings.
 - Browse and search your personal bookmarks, listened episodes, and ratings.
 
-## API
-
-### Legacy API
+## Legacy API
 
 > [!WARNING]
 > This API is considered legacy and will be deprecated in the future.
@@ -40,7 +38,7 @@ GET `/api/folgen`
 | sort   | Type `string` - determines the order of the returned data. Possible values are: `['release_date', '-release_date', 'rating', '-rating']` |
 | query  | Type `string` - search for `name` and `number`                                                                                           |
 
-##### HTTP response status codes
+#### HTTP response status codes
 
 | Status code | Description  |
 | ----------- | ------------ |
@@ -52,7 +50,7 @@ GET `/api/folgen`
 
 GET `/api/folgen/{folgeId}`
 
-##### HTTP response status codes
+#### HTTP response status codes
 
 | Status code | Description  |
 | ----------- | ------------ |
@@ -60,7 +58,7 @@ GET `/api/folgen/{folgeId}`
 | `304`       | Not modified |
 | `404`       | Not found    |
 
-### Folgen Response Example
+#### Folgen Response Example
 
 > [!Tip]
 > The `id` field is the ID used by the new Archive API. `_id` is the legacy ID.
@@ -92,6 +90,58 @@ GET `/api/folgen/{folgeId}`
   "upc": "",
   "updated_at": "2026-08-10T20:54:12.178Z",
   "weblink": "https://www.dreifragezeichen.de/produktwelt/details/das-geheimnis-der-sieben-palmen"
+}
+```
+
+## V0 Rest API
+
+> [!NOTE]
+> **This API is unstable and subject to change**, including its parameters and response format.
+
+### List and search episodes
+
+GET `/api/v0/folgen`
+
+| Query parameter | Description                                                                                                                                                                                                                       |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `q`             | Optional search text, at most 100 characters before trimming. After trimming, it must be empty or at least 3 characters; empty or omitted values list episodes without a search. The query is lowercased using the German locale. |
+| `limit`         | Optional integer of at least 25. If omitted, all matches are returned.                                                                                                                                                            |
+| `offset`        | Optional non-negative integer. If omitted, defaults to 0.                                                                                                                                                                         |
+| `sortBy`        | Optional: `relevance`, `releaseDate`, or `communityRating`. Defaults to `relevance` with a search query and `releaseDate` without one. `relevance` requires a query.                                                              |
+| `sortOrder`     | Optional: `asc` or `desc`, case-insensitive. Defaults to `desc`. Requires `sortBy` when supplied. `releaseDate` supports both directions; `relevance` and `communityRating` only support descending.                              |
+
+For example, `GET /api/v0/folgen?q=geister&sortBy=releaseDate` searches for episodes and sorts them by release date descending. Unknown parameters and invalid values return HTTP 400 with an `errors` object containing `formErrors` and `fieldErrors`.
+
+A successful response has this shape (`total` is the total number of matches before pagination):
+
+```json
+{
+  "total": 1,
+  "limit": 1,
+  "offset": 0,
+  "items": [
+    {
+      "artwork": "https://ddfdb.de/feuermond-art.jpg",
+      "authors": ["André Marx"],
+      "communityRating": {
+        "score": 3
+      },
+      "cover": "https://ddfdb.de/feuermond.jpg",
+      "id": 140,
+      "number": 125,
+      "releaseDate": "2008-10-10",
+      "scriptAuthors": ["André Minninger"],
+      "title": "Feuermond",
+      "totalDuration": 13119107,
+      "type": "serie",
+      "voiceRoles": [
+        {
+          "role": "Justus Jonas, Erster Detektiv",
+          "speaker": "Oliver Rohrbeck"
+        }
+      ]
+    }
+  ]
 }
 ```
 

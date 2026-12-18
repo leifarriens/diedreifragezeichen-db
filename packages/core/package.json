@@ -37,7 +37,8 @@
   "dependencies": {
     "@ddfdb/archiv": "workspace:*",
     "@orama/orama": "^3.1.18",
-    "dayjs": "^1.11.23"
+    "dayjs": "^1.11.23",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@ddfdb/eslint-config": "workspace:*",

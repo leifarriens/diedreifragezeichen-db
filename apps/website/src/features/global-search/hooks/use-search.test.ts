@@ -35,7 +35,7 @@ describe("useSearch", () => {
     const results = [{ cover: null, id: 1, title: "Geisterhaus" }];
     const fetchMock = vi
       .fn()
-      .mockResolvedValue(new Response(JSON.stringify({ results })));
+      .mockResolvedValue(new Response(JSON.stringify({ items: results })));
     vi.stubGlobal("fetch", fetchMock);
     const { queryClient, wrapper } = createWrapper();
 
@@ -48,10 +48,12 @@ describe("useSearch", () => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    expect(fetchMock).toHaveBeenCalledWith("/api/v0/search?q=geister", {
+    expect(fetchMock).toHaveBeenCalledWith("/api/v0/folgen?q=geister", {
       signal: expect.any(AbortSignal) as AbortSignal,
     });
-    expect(queryClient.getQueryData(["search", "geister"])).toEqual(results);
+    expect(queryClient.getQueryData(["global-search", "geister"])).toEqual(
+      results,
+    );
 
     rerender({ query: "GEISTER" });
     rerender({ query: "\tgeister\n" });
@@ -64,7 +66,7 @@ describe("useSearch", () => {
   it("URL-encodes normalized queries without changing internal whitespace", async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValue(new Response(JSON.stringify({ results: [] })));
+      .mockResolvedValue(new Response(JSON.stringify({ items: [] })));
     vi.stubGlobal("fetch", fetchMock);
     const { queryClient, wrapper } = createWrapper();
     const normalizedQuery = "ärger  & öl";
@@ -79,10 +81,12 @@ describe("useSearch", () => {
     });
 
     expect(fetchMock).toHaveBeenCalledWith(
-      `/api/v0/search?q=${encodeURIComponent(normalizedQuery)}`,
+      `/api/v0/folgen?q=${encodeURIComponent(normalizedQuery)}`,
       { signal: expect.any(AbortSignal) as AbortSignal },
     );
-    expect(queryClient.getQueryData(["search", normalizedQuery])).toEqual([]);
+    expect(
+      queryClient.getQueryData(["global-search", normalizedQuery]),
+    ).toEqual([]);
   });
 
   it.each(["   ", "  A  ", "  AB  "])(

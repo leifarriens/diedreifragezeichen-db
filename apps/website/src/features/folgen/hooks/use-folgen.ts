@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-import type { FolgenResponse } from "@/app/api/v0/folgen/route";
+import type { FolgenResponseV0 } from "@/app/api/v0/folgen/route";
 
 export function useFolgen() {
   const query = useQuery({
@@ -10,7 +10,11 @@ export function useFolgen() {
       if (!response.ok) {
         throw new Error("Failed to fetch folgen");
       }
-      const data = (await response.json()) as FolgenResponse;
+      const data = (await response.json()) as FolgenResponseV0;
+
+      if ("errors" in data) {
+        throw new Error("Failed to fetch folgen");
+      }
 
       return data.items;
     },

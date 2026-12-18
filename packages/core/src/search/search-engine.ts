@@ -5,11 +5,12 @@ import {
   type SchemaTypes,
   search,
 } from "@orama/orama";
+import * as z from "zod";
 
 import { getDateYear } from "../utils";
 import { createSubstringTokenizer } from "./tokenizer";
 
-export type FolgeType = "kurzgeschichten" | "serie" | "specials";
+export type FolgeType = z.infer<typeof folgeTypeSchema>;
 
 export interface SearchableFolge {
   authors: string[];
@@ -25,40 +26,63 @@ export interface SearchableFolge {
   voiceRoles: { role: string; speaker: string }[];
 }
 
-export interface SearchCriteria {
-  filters?: {
-    authors?: string[];
-    roles?: string[];
-    scriptAuthors?: string[];
-    speakers?: string[];
-    types?: FolgeType[];
-    yearRange?: {
-      max: number;
-      min: number;
-    };
-  };
-  limit?: number;
-  offset?: number;
-  sort?: SortOption;
-  term?: string;
-}
+const folgeTypeSchema = z.enum(["kurzgeschichten", "serie", "specials"]);
+
+const ASC = z.literal("ASC");
+const DESC = z.literal("DESC");
+
+export const searchCriteriaSortSchema = z
+  .union([
+    z.object({
+      by: z.literal("releaseDate"),
+      order: z.union([ASC, DESC]),
+    }),
+    z.object({
+      by: z.literal("communityRating"),
+      order: DESC,
+    }),
+    z.object({
+      by: z.literal("relevance"),
+      order: DESC,
+    }),
+  ])
+  .optional();
+
+export const searchCriteriaSchema = z.object({
+  filters: z
+    .object({
+      authors: z.array(z.string()).optional(),
+      roles: z.array(z.string()).optional(),
+      scriptAuthors: z.array(z.string()).optional(),
+      speakers: z.array(z.string()).optional(),
+      types: z.array(folgeTypeSchema).optional(),
+      yearRange: z
+        .object({
+          max: z.number().int(),
+          min: z.number().int(),
+        })
+        .optional(),
+    })
+    .optional(),
+  limit: z.number().int().optional(),
+  offset: z.number().int().optional(),
+  sort: searchCriteriaSortSchema,
+  term: z.string().optional(),
+});
+
+export type SearchCriteria = z.infer<typeof searchCriteriaSchema>;
 
 export interface SearchEngine<T extends SearchableFolge> {
   search(options: SearchCriteria): Promise<{
+    /**
+     * Number of results found for given criteria.
+     */
     count: number;
     results: T[];
   }>;
 }
 
-export type SortOption =
-  | {
-      by: "communityRating";
-      order: "DESC";
-    }
-  | {
-      by: "releaseDate";
-      order: "ASC" | "DESC";
-    };
+export type SortOption = z.infer<typeof searchCriteriaSortSchema>;
 
 const searchSchema = {
   authors: "enum[]",
@@ -122,7 +146,10 @@ export async function createSearchEngine<T extends SearchableFolge>(
   return {
     search: async ({ filters, limit, offset, sort, term }: SearchCriteria) => {
       const params = {
-        ...(sort && { sortBy: { order: sort.order, property: sort.by } }),
+        ...(sort &&
+          sort.by !== "relevance" && {
+            sortBy: { order: sort.order, property: sort.by },
+          }),
         term: term ?? "",
         ...(filters && {
           where: {

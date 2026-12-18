@@ -31,11 +31,11 @@ export function useSearch<T extends SearchableFolge>(
 
   const searchQuery = useQuery({
     enabled: !!engine,
+    gcTime: 0,
     placeholderData: keepPreviousData,
     queryFn: () => {
       if (!engine) {
         throw new Error("Engine not ready");
-        return;
       }
 
       return engine.search(debouncedSearchOptions);

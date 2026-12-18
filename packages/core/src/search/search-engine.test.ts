@@ -70,6 +70,26 @@ describe("createSearchEngine", () => {
     },
   );
 
+  it("uses relevance for relevance sorting and honors an explicit date sort", async () => {
+    const folgen = [
+      createTestFolge({ releaseDate: "2000-01-01", title: "Mond Nacht" }),
+      createTestFolge({ id: 2, releaseDate: "2020-01-01", title: "Mond" }),
+    ];
+    const searchEngine = await createSearchEngine(folgen);
+
+    const relevant = await searchEngine.search({
+      sort: { by: "relevance", order: "DESC" },
+      term: "mond nacht",
+    });
+    const newest = await searchEngine.search({
+      sort: { by: "releaseDate", order: "DESC" },
+      term: "mond nacht",
+    });
+
+    expect(relevant.results).toEqual(folgen);
+    expect(newest.results).toEqual([...folgen].reverse());
+  });
+
   it("applies filters, sorting, and limits to substring matches", async () => {
     const folgen = [
       createTestFolge({ releaseDate: "2000-01-01", title: "Feuermond" }),

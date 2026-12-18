@@ -184,7 +184,7 @@ settings:
 catalogs:
   default:
     '@playwright/test':
-      specifier: ^1.66.0
+      specifier: 1.66.0
       version: 1.66.0
     '@types/node':
       specifier: ^24.19.5
@@ -678,6 +678,9 @@ importers:
       dayjs:
         specifier: ^1.11.23
         version: 1.11.23
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@ddfdb/eslint-config':
         specifier: workspace:*
