@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { getAllFolgenWithCommunityRatings } from "@/server/queries/folgen";
 
-const baseUrl = "https://www.ddfdb.de";
+import { SITE_URL } from "./constants";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const folgen = await getAllFolgenWithCommunityRatings();
@@ -11,14 +11,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "monthly",
     lastModified: folge.communityRating?.updatedAt ?? undefined,
     priority: 0.5,
-    url: `${baseUrl}/folge/${folge.id.toString()}`,
+    url: `${SITE_URL}/folge/${folge.id.toString()}`,
   }));
 
   return [
     {
       changeFrequency: "monthly",
       priority: 1,
-      url: baseUrl,
+      url: SITE_URL,
     },
     ...folgenPages,
   ];

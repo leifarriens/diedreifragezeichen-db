@@ -1,4 +1,4 @@
-import { defineConfig } from "@playwright/test";
+import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   forbidOnly: !!process.env.CI,
@@ -8,6 +8,11 @@ export default defineConfig({
       name: "api",
       retries: process.env.CI ? 1 : 0,
       testMatch: "api/**/*.spec.ts",
+    },
+    {
+      name: "ui",
+      testMatch: "ui/**/*.spec.ts",
+      use: { ...devices["Desktop Chrome"] },
     },
   ],
   reporter: [["list"], ["html", { open: "never" }]],

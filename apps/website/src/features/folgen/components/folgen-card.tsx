@@ -47,7 +47,7 @@ export const FolgenCard = memo(function FolgenGridItem({
       backgroundImage={
         backgroundImageUrl && (
           <FolgenArtworkBackground
-            className="aspect-square w-full"
+            className="aspect-square w-full object-cover"
             fetchPriority="low"
             imageUrl={backgroundImageUrl}
           />

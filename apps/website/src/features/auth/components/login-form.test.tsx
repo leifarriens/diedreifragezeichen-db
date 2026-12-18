@@ -233,7 +233,9 @@ describe("LoginForm", () => {
       target: { value: "000000" },
     });
     await screen.findByRole("alert");
-    fireEvent.click(screen.getByRole("button", { name: "Andere E-Mail verwenden" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Andere E-Mail verwenden" }),
+    );
 
     expect(screen.getByLabelText<HTMLInputElement>("E-Mail").value).toBe("");
     expect(screen.queryByRole("alert")).toBeNull();

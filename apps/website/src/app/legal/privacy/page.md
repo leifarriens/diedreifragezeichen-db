@@ -4,7 +4,7 @@ Zuletzt aktualisiert: 4. November 2026
 
 ## 1. Verantwortlicher und Geltungsbereich
 
-DDFDB unter **www.ddfdb.de** ist ein unentgeltliches, nicht kommerzielles Hobbyprojekt von **Leif Arriens**. Diese Erklärung beschreibt die Verarbeitung personenbezogener Daten auf der Website und über die von ihr bereitgestellten Kontoschnittstellen.
+DDFDB unter **ddfdb.de** ist ein unentgeltliches, nicht kommerzielles Hobbyprojekt von **Leif Arriens**. Diese Erklärung beschreibt die Verarbeitung personenbezogener Daten auf der Website und über die von ihr bereitgestellten Kontoschnittstellen.
 
 Verantwortlich ist:
 

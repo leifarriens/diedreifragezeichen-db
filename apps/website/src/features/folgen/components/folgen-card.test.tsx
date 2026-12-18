@@ -13,13 +13,20 @@ vi.mock("../hooks/use-intersection-observer", () => ({
 vi.mock("./folgen-cover", () => ({ FolgenCover: () => <div>Cover</div> }));
 vi.mock("./folgen-artwork-background", () => ({
   FolgenArtworkBackground: ({
+    className,
     imageUrl,
     loading,
   }: {
+    className: string;
     imageUrl: string;
     loading: string;
   }) => (
-    <div data-loading={loading} data-testid="background" data-url={imageUrl} />
+    <div
+      className={className}
+      data-loading={loading}
+      data-testid="background"
+      data-url={imageUrl}
+    />
   ),
 }));
 vi.mock("@/features/ratings/components/folgen-rating-display", () => ({
@@ -71,6 +78,7 @@ describe("FolgenCard background", () => {
     const card = screen.getByRole("article");
     const background = screen.getByTestId("background");
     expect(background.getAttribute("data-url")).toBe(folge.artwork);
+    expect(background.classList.contains("object-cover")).toBe(true);
 
     fireEvent.pointerOver(card, { pointerType: "mouse" });
     expect(screen.getByTestId("background")).toBe(background);

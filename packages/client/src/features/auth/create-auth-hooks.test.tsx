@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import { act, cleanup, renderHook } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -59,80 +59,6 @@ function setup() {
 }
 
 describe("createAuthHooks", () => {
-  it("requests an OTP using a normalized email address", async () => {
-    const { hooks, sendVerificationOtp, wrapper } = setup();
-    const hook = renderHook(() => hooks.useSignIn(), { wrapper });
-
-    act(() => {
-      hook.result.current.otpRequestMutation.mutate({
-        email: " Listener@Example.com ",
-      });
-    });
-
-    await waitFor(() => {
-      expect(hook.result.current.otpRequestMutation.isSuccess).toBe(true);
-    });
-    expect(sendVerificationOtp).toHaveBeenCalledExactlyOnceWith(signInRequest);
-  });
-
-  it("surfaces OTP request errors as mutation errors", async () => {
-    const { hooks, sendVerificationOtp, wrapper } = setup();
-    const hook = renderHook(() => hooks.useSignIn(), { wrapper });
-    sendVerificationOtp.mockResolvedValue({
-      error: { message: "Could not send code" },
-    });
-
-    act(() => {
-      hook.result.current.otpRequestMutation.mutate({
-        email: "listener@example.com",
-      });
-    });
-
-    await waitFor(() => {
-      expect(hook.result.current.otpRequestMutation.error?.message).toBe(
-        "Could not send code",
-      );
-    });
-  });
-
-  it("verifies an OTP using normalized email and code values", async () => {
-    const { hooks, signInEmailOtp, wrapper } = setup();
-    const hook = renderHook(() => hooks.useSignIn(), { wrapper });
-
-    act(() => {
-      hook.result.current.otpSigninMutation.mutate({
-        email: " Listener@Example.com ",
-        otp: " 123456 ",
-      });
-    });
-
-    await waitFor(() => {
-      expect(hook.result.current.otpSigninMutation.isSuccess).toBe(true);
-    });
-    expect(signInEmailOtp).toHaveBeenCalledExactlyOnceWith(signIn);
-  });
-
-  it("surfaces sign-in OTP errors as mutation errors", async () => {
-    const { hooks, signInEmailOtp, wrapper } = setup();
-    const hook = renderHook(() => hooks.useSignIn(), { wrapper });
-    signInEmailOtp.mockResolvedValue({
-      error: { message: "Invalid code" },
-    });
-
-    act(() => {
-      hook.result.current.otpSigninMutation.mutate({
-        email: "listener@example.com",
-        otp: "000000",
-      });
-    });
-
-    await waitFor(() => {
-      expect(hook.result.current.otpSigninMutation.error?.message).toBe(
-        "Invalid code",
-      );
-    });
-  });
-
   it("signs out and clears the query cache when settled", async () => {
     const { hooks, queryClient, signOut, wrapper } = setup();
     const clear = vi.spyOn(queryClient, "clear");

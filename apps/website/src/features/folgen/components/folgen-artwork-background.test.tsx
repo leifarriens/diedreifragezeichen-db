@@ -15,7 +15,9 @@ afterEach(cleanup);
 
 describe("FolgenArtworkBackground", () => {
   it('defaults the image loading prop to "lazy"', () => {
-    render(<FolgenArtworkBackground imageUrl="https://example.com/artwork.jpg" />);
+    render(
+      <FolgenArtworkBackground imageUrl="https://example.com/artwork.jpg" />,
+    );
 
     expect(screen.getByTestId("background").getAttribute("data-loading")).toBe(
       "lazy",

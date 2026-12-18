@@ -51,16 +51,16 @@ describe("archive filter query parameters", () => {
       ).folgeTypes,
     ).toEqual(["serie", "specials"]);
     expect(
-      readArchiveFilters("?type=specials&specials=0", CURRENT_YEAR)
-        .folgeTypes,
+      readArchiveFilters("?type=specials&specials=0", CURRENT_YEAR).folgeTypes,
     ).toEqual(["specials"]);
     expect(readArchiveFilters("?serie=0", CURRENT_YEAR).folgeTypes).toEqual([
       "specials",
       "kurzgeschichten",
     ]);
-    expect(readArchiveFilters("?specials=0", CURRENT_YEAR).folgeTypes).toEqual(
-      ["serie", "kurzgeschichten"],
-    );
+    expect(readArchiveFilters("?specials=0", CURRENT_YEAR).folgeTypes).toEqual([
+      "serie",
+      "kurzgeschichten",
+    ]);
     expect(
       readArchiveFilters("?kurzgeschichten=0", CURRENT_YEAR).folgeTypes,
     ).toEqual(["serie", "specials"]);
@@ -74,9 +74,9 @@ describe("archive filter query parameters", () => {
     expect(readArchiveFilters("?specials=1", CURRENT_YEAR).folgeTypes).toEqual(
       [],
     );
-    expect(readArchiveFilters("?collections=specials", CURRENT_YEAR).folgeTypes).toEqual(
-      ["specials"],
-    );
+    expect(
+      readArchiveFilters("?collections=specials", CURRENT_YEAR).folgeTypes,
+    ).toEqual(["specials"]);
     expect(
       writeArchiveFilters(
         "?collections=specials",
@@ -117,9 +117,7 @@ describe("archive filter query parameters", () => {
         { ...defaults, folgeTypes: ["serie", "specials", "kurzgeschichten"] },
         CURRENT_YEAR,
       ),
-    ).toBe(
-      "type=serie&type=specials&type=kurzgeschichten",
-    );
+    ).toBe("type=serie&type=specials&type=kurzgeschichten");
     expect(
       writeArchiveFilters(
         "?serie=0&specials=0&kurzgeschichten=0",

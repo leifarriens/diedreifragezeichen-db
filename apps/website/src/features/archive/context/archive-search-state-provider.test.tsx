@@ -27,11 +27,7 @@ afterEach(() => {
 
 describe("ArchiveSearchStateProvider", () => {
   it("reads Folgenart filters and persists them using the existing URL parameter", () => {
-    window.history.replaceState(
-      null,
-      "",
-      "/?type=serie&type=specials",
-    );
+    window.history.replaceState(null, "", "/?type=serie&type=specials");
 
     render(
       <ArchiveSearchStateProvider currentYear={2025}>
@@ -45,15 +41,16 @@ describe("ArchiveSearchStateProvider", () => {
     expect(screen.getByTestId("is-empty").textContent).toBe("false");
 
     fireEvent.click(screen.getByRole("button", { name: "Select specials" }));
-    expect(
-      new URLSearchParams(window.location.search).getAll("type"),
-    ).toEqual(["specials"]);
+    expect(new URLSearchParams(window.location.search).getAll("type")).toEqual([
+      "specials",
+    ]);
     expect(screen.getByTestId("folge-types").textContent).toBe('["specials"]');
 
     fireEvent.click(screen.getByRole("button", { name: "Select both" }));
-    expect(
-      new URLSearchParams(window.location.search).getAll("type"),
-    ).toEqual(["serie", "specials"]);
+    expect(new URLSearchParams(window.location.search).getAll("type")).toEqual([
+      "serie",
+      "specials",
+    ]);
     expect(screen.getByTestId("is-empty").textContent).toBe("false");
 
     fireEvent.click(screen.getByRole("button", { name: "Select all" }));

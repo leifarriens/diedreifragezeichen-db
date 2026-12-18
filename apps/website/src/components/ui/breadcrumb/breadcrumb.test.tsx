@@ -48,10 +48,15 @@ describe("Breadcrumb", () => {
     const list = within(navigation).getByRole("list");
     const separators = within(list).getAllByRole("listitem", { hidden: true });
 
-    expect(separators.filter((item) => item.getAttribute("aria-hidden") === "true"))
-      .toHaveLength(1);
+    expect(
+      separators.filter((item) => item.getAttribute("aria-hidden") === "true"),
+    ).toHaveLength(1);
     expect(list.querySelectorAll('[itemprop="position"]')).toHaveLength(2);
-    expect(list.querySelector('[itemprop="position"][content="1"]')).toBeTruthy();
-    expect(list.querySelector('[itemprop="position"][content="2"]')).toBeTruthy();
+    expect(
+      list.querySelector('[itemprop="position"][content="1"]'),
+    ).toBeTruthy();
+    expect(
+      list.querySelector('[itemprop="position"][content="2"]'),
+    ).toBeTruthy();
   });
 });

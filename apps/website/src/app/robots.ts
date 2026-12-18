@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const SITE_URL = "https://www.ddfdb.de";
+import { SITE_URL } from "./constants";
 
 export default function robots(): MetadataRoute.Robots {
   return {

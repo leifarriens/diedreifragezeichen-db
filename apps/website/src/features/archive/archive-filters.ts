@@ -89,7 +89,9 @@ export function writeArchiveFilters(
 }
 
 function isFolgeType(value: string): value is FolgeType {
-  return value === "serie" || value === "specials" || value === "kurzgeschichten";
+  return (
+    value === "serie" || value === "specials" || value === "kurzgeschichten"
+  );
 }
 
 function normalizeFolgeTypes(values: string[]): FolgeType[] {

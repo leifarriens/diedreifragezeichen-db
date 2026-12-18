@@ -143,10 +143,10 @@ it("builds canonical URLs from the resolved episode", async () => {
       resolvingMetadata,
     ),
   ).resolves.toMatchObject({
-    alternates: { canonical: "https://www.ddfdb.de/folge/42" },
+    alternates: { canonical: "https://ddfdb.de/folge/42" },
     openGraph: {
       siteName: "DDFDB",
-      url: "https://www.ddfdb.de/folge/42",
+      url: "https://ddfdb.de/folge/42",
     },
   });
 });
@@ -161,11 +161,11 @@ it("renders an existing episode and generates its metadata", async () => {
   await expect(
     generateMetadata({ params }, resolvingMetadata),
   ).resolves.toMatchObject({
-    alternates: { canonical: "https://www.ddfdb.de/folge/1" },
+    alternates: { canonical: "https://ddfdb.de/folge/1" },
     description: "An episode description",
     openGraph: {
       siteName: "DDFDB",
-      url: "https://www.ddfdb.de/folge/1",
+      url: "https://ddfdb.de/folge/1",
     },
     title: "Folge 1 Der Super-Papagei",
   });

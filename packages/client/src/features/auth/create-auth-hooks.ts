@@ -93,7 +93,12 @@ export function createAuthHooks<
     function handleOtpComplete(code: string) {
       otpSigninMutation.mutate(
         { email, otp: code },
-        { onError: () => { setOtp(""); }, onSuccess },
+        {
+          onError: () => {
+            setOtp("");
+          },
+          onSuccess,
+        },
       );
     }
 
@@ -108,13 +113,18 @@ export function createAuthHooks<
     function handleResendOtp() {
       otpRequestMutation.mutate(
         { email },
-        { onSuccess: () => { setOtpSentAt(Date.now()); } },
+        {
+          onSuccess: () => {
+            setOtpSentAt(Date.now());
+          },
+        },
       );
     }
 
     return {
       email,
-      error: otpRequestMutation.error?.message ?? otpSigninMutation.error?.message,
+      error:
+        otpRequestMutation.error?.message ?? otpSigninMutation.error?.message,
       handleOtpComplete,
       handleResendOtp,
       handleUseDifferentEmail,
@@ -162,5 +172,5 @@ export function createAuthHooks<
     return deleteAccountMutation;
   }
 
-  return { useDeleteAccount, useLoginFlow, useSignIn, useSignOut };
+  return { useDeleteAccount, useLoginFlow, useSignOut };
 }

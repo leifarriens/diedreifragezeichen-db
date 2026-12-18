@@ -1,0 +1,29 @@
+name: "Setup Playwright Browsers"
+description: "Setup Playwright browsers for the CI environment, including caching and installation."
+
+inputs:
+  package:
+    description: "Workspace package that runs Playwright"
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: 🎭 Read Playwright version from workspace catalog
+      id: playwright-version
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/read-version.sh"
+
+    - name: 🗂️ Cache Playwright browsers
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-chromium-${{ steps.playwright-version.outputs.version }}
+        restore-keys: |
+          playwright-${{ runner.os }}-chromium-
+
+    - name: 🖥️ Install Playwright browsers
+      shell: bash
+      env:
+        PLAYWRIGHT_PACKAGE: ${{ inputs.package }}
+      run: pnpm --filter "$PLAYWRIGHT_PACKAGE" exec playwright install --with-deps chromium
