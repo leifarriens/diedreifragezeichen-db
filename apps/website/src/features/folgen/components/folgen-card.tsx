@@ -64,7 +64,7 @@ export const FolgenCard = memo(function FolgenGridItem({
           className="aspect-square rounded-xl group-hover:rounded-b-none"
           coverUrl={cover}
           folgenTitle={title}
-          isInView={isInView}
+          isInView={coverLoading === "lazy" ? isInView : true}
           loading={coverLoading}
         />
       </Link>

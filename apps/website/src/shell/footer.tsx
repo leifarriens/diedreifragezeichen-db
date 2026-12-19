@@ -52,6 +52,7 @@ export function Footer() {
 
         <div className="flex justify-center">
           <a
+            aria-label="GitHub-Repository"
             className="transition-colors duration-150 hover:text-neutral-200"
             href="https://github.com/leifarriens/diedreifragezeichen-db"
             rel="noopener noreferrer"
@@ -59,8 +60,8 @@ export function Footer() {
             title="GitHub Repository"
           >
             <svg
+              aria-hidden="true"
               className="h-5 w-5"
-              role="img"
               viewBox="0 0 24 24"
               xmlns="http://www.w3.org/2000/svg"
             >

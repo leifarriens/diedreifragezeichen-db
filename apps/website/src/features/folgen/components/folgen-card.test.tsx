@@ -7,10 +7,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FolgenCard } from "./folgen-card";
 
-vi.mock("../hooks/use-intersection-observer", () => ({
-  useIntersectionObserver: () => false,
+const { useIntersectionObserver } = vi.hoisted(() => ({
+  useIntersectionObserver: vi.fn(() => false),
 }));
-vi.mock("./folgen-cover", () => ({ FolgenCover: () => <div>Cover</div> }));
+vi.mock("../hooks/use-intersection-observer", () => ({ useIntersectionObserver }));
+vi.mock("./folgen-cover", () => ({
+  FolgenCover: ({ isInView }: { isInView: boolean }) => (
+    <div data-in-view={String(isInView)} data-testid="cover">Cover</div>
+  ),
+}));
+vi.mock("@/features/bookmarks/folgen-bookmark-button", () => ({ FolgenBookmarkButton: () => null }));
+vi.mock("@/features/listened/folgen-listened-button", () => ({ FolgenListenedButton: () => null }));
 vi.mock("./folgen-artwork-background", () => ({
   FolgenArtworkBackground: ({
     className,
@@ -61,12 +68,28 @@ class TestPointerEvent extends MouseEvent {
 }
 
 beforeEach(() => {
+  useIntersectionObserver.mockReturnValue(false);
   vi.stubGlobal("PointerEvent", TestPointerEvent);
 });
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+});
+
+describe("FolgenCard cover visibility", () => {
+  it("keeps eager covers in view regardless of observer state", () => {
+    render(<FolgenCard coverLoading="eager" folge={folge} />);
+    expect(screen.getByTestId("cover").getAttribute("data-in-view")).toBe("true");
+  });
+
+  it("passes the observer state to lazy covers", () => {
+    const { rerender } = render(<FolgenCard coverLoading="lazy" folge={folge} />);
+    expect(screen.getByTestId("cover").getAttribute("data-in-view")).toBe("false");
+    useIntersectionObserver.mockReturnValue(true);
+    rerender(<FolgenCard coverLoading="lazy" folge={{ ...folge }} />);
+    expect(screen.getByTestId("cover").getAttribute("data-in-view")).toBe("true");
+  });
 });
 
 describe("FolgenCard background", () => {

@@ -34,5 +34,6 @@ export const nextImagesConfig = {
     new URL("https://cdn-p.smehost.net/**"),
     new URL("https://dreimetadaten.de/data/**"),
     new URL("http://a1.mzstatic.com/**"),
+    new URL("https://cdn.prod.website-files.com/**"),
   ],
 };

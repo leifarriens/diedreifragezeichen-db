@@ -88,7 +88,7 @@ describe("OptimizedImage", () => {
 });
 
 describe("FolgenCover image fallback", () => {
-  it("keeps the original image mounted and reveals it when it loads", async () => {
+  it("keeps the original image mounted and reveals it after loading", async () => {
     render(<FolgenCover coverUrl={src} folgenTitle="Falsche Schuld" />);
     const image = screen.getByAltText<HTMLImageElement>(
       "Cover für Falsche Schuld",
@@ -100,12 +100,10 @@ describe("FolgenCover image fallback", () => {
     expect(image.getAttribute("src")).toBe(src);
     expect(screen.queryByText("Falsche Schuld")).toBeNull();
 
+    expect(image.style.visibility).toBe("hidden");
     image.decode = () => Promise.resolve();
     fireEvent.load(image);
-
-    await waitFor(() => {
-      expect(image.style.visibility).toBe("visible");
-    });
+    await waitFor(() => { expect(image.style.visibility).toBe("visible"); });
     expect(image.style.opacity).toBe("1");
   });
 
