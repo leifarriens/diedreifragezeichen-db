@@ -1,4 +1,4 @@
-import type { FolgenListItemWithUserData } from "@ddfdb/client";
+import type { FolgeListItemWithUserData } from "@ddfdb/client";
 
 import { formatFolgenSubtitle } from "@ddfdb/core";
 import { formatDate } from "@ddfdb/core/utils";
@@ -21,7 +21,7 @@ export type FolgeDetailPathname =
 
 export interface FolgenListItemProps {
   detailPathname: FolgeDetailPathname;
-  item: FolgenListItemWithUserData;
+  item: FolgeListItemWithUserData;
   viewMode: FolgenListViewMode;
 }
 

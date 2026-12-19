@@ -53,6 +53,17 @@ describe("ArchivApi", () => {
     });
   });
 
+  it("preserves extra fields after validation", async () => {
+    const extended = {
+      ...folge,
+      extra: "kept",
+      streaming: { spotify: { extra: "kept", id: "1", link: "url" } },
+    };
+    await expect(setup([extended]).api.getFolgen()).resolves.toEqual([
+      extended,
+    ]);
+  });
+
   it("accepts empty lists", async () => {
     await expect(setup([]).api.getFolgen()).resolves.toEqual([]);
   });

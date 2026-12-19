@@ -1,7 +1,7 @@
-import { useFolgenWithCommunityRating } from "./use-folgen-with-community-rating";
+import { useFolgen } from "./use-folgen";
 
 export function useFolge(folgeId: string) {
-  const folgenQuery = useFolgenWithCommunityRating();
+  const folgenQuery = useFolgen();
 
   const data = folgenQuery.data?.find((f) => String(f.id) === folgeId);
 

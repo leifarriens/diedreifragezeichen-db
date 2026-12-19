@@ -1,4 +1,4 @@
-import type { FolgeListItem } from "@ddfdb/client";
+import type { FolgeListItem, SearchableFolgeListItem } from "@ddfdb/client";
 
 import { type FolgeWithCommunityRating } from "@ddfdb/core";
 import {
@@ -8,7 +8,7 @@ import {
 } from "@ddfdb/core/search";
 import { capitalize, getDateYear } from "@ddfdb/core/utils";
 
-import { getFolgeListItems } from "@/server/queries/folgen";
+import { getSearchableFolgenListItems } from "@/server/queries/folgen";
 
 import { FolgenCollection } from "./folgen-collection";
 
@@ -31,7 +31,7 @@ const SIGNIFICANT_ROLES = [
 
 interface CollectionBaseProps {
   refFolge: FolgeListItem;
-  repo: FolgenRepository<FolgeListItem>;
+  repo: FolgenRepository<SearchableFolgeListItem>;
 }
 
 export async function FolgenCollections({
@@ -39,7 +39,7 @@ export async function FolgenCollections({
 }: {
   folge: FolgeWithCommunityRating;
 }) {
-  const folgen = await getFolgeListItems();
+  const folgen = await getSearchableFolgenListItems();
 
   const engine = await createSearchEngine(folgen);
   const repo = createFolgenRepository(engine);

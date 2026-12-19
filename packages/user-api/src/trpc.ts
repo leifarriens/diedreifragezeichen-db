@@ -126,6 +126,9 @@ export const appRouter = createTRPCRouter({
           userId: ctx.user.id,
         }),
       ),
+    /**
+     * @deprecated
+     */
     getAllCommunityRatings: baseProcedure.query(({ ctx }) =>
       ctx.ratings.findAllFolgenCommunityRatings(),
     ),

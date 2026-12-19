@@ -1,4 +1,4 @@
-import type { FolgenListItemWithUserData } from "@ddfdb/client";
+import type { FolgeListItemWithUserData } from "@ddfdb/client";
 import type { FolgeType } from "@ddfdb/core/search";
 
 import { formatDate } from "@ddfdb/core/utils";
@@ -16,7 +16,7 @@ import { FolgenCover, type FolgenCoverProps } from "./folgen-cover";
 
 export interface FolgenCardProps {
   coverLoading: FolgenCoverProps["loading"];
-  folge: FolgenListItemWithUserData;
+  folge: FolgeListItemWithUserData;
 }
 
 export const FolgenCard = memo(function FolgenGridItem({

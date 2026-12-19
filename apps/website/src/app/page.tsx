@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { ArchiveBrowser } from "@/features/archive/components/archive-browser";
-import { getFolgeListItems } from "@/server/queries/folgen";
+import { getSearchableFolgenListItems } from "@/server/queries/folgen";
 import { getAllFolgenSearchOptions } from "@/server/queries/search";
 import { PageBackground } from "@/shell/page-background";
 
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const [folgen, searchOptions] = await Promise.all([
-    getFolgeListItems(),
+    getSearchableFolgenListItems(),
     getAllFolgenSearchOptions(),
   ]);
 

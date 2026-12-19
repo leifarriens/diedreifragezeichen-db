@@ -14,6 +14,11 @@
       "import": "./src/archiv/index.ts",
       "default": "./src/archiv/index.ts"
     },
+    "./folgen": {
+      "types": "./dist/folgen/index.d.ts",
+      "import": "./src/folgen/index.ts",
+      "default": "./src/folgen/index.ts"
+    },
     "./utils": {
       "types": "./dist/utils/index.d.ts",
       "import": "./src/utils/index.ts",
@@ -37,7 +42,8 @@
     "@trpc/client": "^11.36.15",
     "@trpc/server": "^11.36.15",
     "@trpc/tanstack-react-query": "^11.36.15",
-    "react": "19.3.0"
+    "react": "19.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@ddfdb/eslint-config": "workspace:*",

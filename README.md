@@ -106,40 +106,30 @@ GET `/api/v0/folgen`
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `q`             | Optional search text, at most 100 characters before trimming. After trimming, it must be empty or at least 3 characters; empty or omitted values list episodes without a search. The query is lowercased using the German locale. |
 | `limit`         | Optional integer of at least 25. If omitted, all matches are returned.                                                                                                                                                            |
-| `offset`        | Optional non-negative integer. If omitted, defaults to 0.                                                                                                                                                                         |
+| `page`          | Optional positive integer, starting at 1. Defaults to 1. With no `limit`, all matches fit on the first page.                                                                                                                      |
+| `fields`        | Optional comma-separated list of top-level fields to return. `id` is always included. See the supported fields below.                                                                                                             |
 | `sortBy`        | Optional: `relevance`, `releaseDate`, or `communityRating`. Defaults to `relevance` with a search query and `releaseDate` without one. `relevance` requires a query.                                                              |
 | `sortOrder`     | Optional: `asc` or `desc`, case-insensitive. Defaults to `desc`. Requires `sortBy` when supplied. `releaseDate` supports both directions; `relevance` and `communityRating` only support descending.                              |
 
-For example, `GET /api/v0/folgen?q=geister&sortBy=releaseDate` searches for episodes and sorts them by release date descending. Unknown parameters and invalid values return HTTP 400 with an `errors` object containing `formErrors` and `fieldErrors`.
+Supported fields are `artwork`, `authors`, `communityRating`, `cover`, `description`, `id`, `number`, `releaseDate`, `scriptAuthors`, `streaming`, `title`, `totalDuration`, `type`, `voiceRoles`, and `weblink`. Whitespace around field names is ignored. Without `fields`, items contain `number`, `title`, `id`, `type`, `releaseDate`, and `cover`. With `fields`, items contain only the selected fields and `id`; search and sorting still use the full data.
 
-A successful response has this shape (`total` is the total number of matches before pagination):
+For example, `GET /api/v0/folgen?q=geister&sortBy=releaseDate&limit=25&page=2&fields=title,cover` searches for episodes and returns the second page sorted by release date descending. Unknown parameters, including `offset`, and invalid values return HTTP 400 with an `errors` object containing `formErrors` and `fieldErrors`.
+
+A successful response has this shape. `total` is the number of matches before pagination; `limit` is the requested limit, or the total number of matches when omitted. Pages beyond the results have an empty `items` array.
 
 ```json
 {
   "total": 1,
   "limit": 1,
-  "offset": 0,
+  "page": 1,
   "items": [
     {
-      "artwork": "https://ddfdb.de/feuermond-art.jpg",
-      "authors": ["André Marx"],
-      "communityRating": {
-        "score": 3
-      },
       "cover": "https://ddfdb.de/feuermond.jpg",
       "id": 140,
       "number": 125,
       "releaseDate": "2008-10-10",
-      "scriptAuthors": ["André Minninger"],
       "title": "Feuermond",
-      "totalDuration": 13119107,
-      "type": "serie",
-      "voiceRoles": [
-        {
-          "role": "Justus Jonas, Erster Detektiv",
-          "speaker": "Oliver Rohrbeck"
-        }
-      ]
+      "type": "serie"
     }
   ]
 }

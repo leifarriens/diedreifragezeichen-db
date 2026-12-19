@@ -1,6 +1,6 @@
 import {
-  type FolgeListItem,
-  type FolgenListItemWithUserData,
+  type SearchableFolgeListItem,
+  type SearchableFolgeListItemWithUserData,
   useSearch,
 } from "@ddfdb/client";
 import { sortFolgen, type UserDataSortOption } from "@ddfdb/core";
@@ -9,10 +9,10 @@ import { useMemo } from "react";
 import { useHydrateFolgenWithUserData } from "@/features/folgen/use-hydrate-folgen-with-user-data";
 
 export function useCollectionFolgen(
-  folgen: FolgeListItem[],
+  folgen: SearchableFolgeListItem[],
   searchTerm: string,
   sortOption: UserDataSortOption,
-): FolgenListItemWithUserData[] {
+): SearchableFolgeListItemWithUserData[] {
   const searchQuery = useSearch(folgen, { term: searchTerm });
 
   const hydratedFolgen = useHydrateFolgenWithUserData(

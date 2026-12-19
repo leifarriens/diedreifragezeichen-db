@@ -1,4 +1,4 @@
-import type { FolgenListItemWithUserData } from "@ddfdb/client";
+import type { FolgeListItemWithUserData } from "@ddfdb/client";
 
 import { l } from "@ddfdb/core/labels";
 import { FlashList, type FlashListProps } from "@shopify/flash-list";
@@ -17,7 +17,7 @@ import {
 } from "./folgen-list-item";
 
 export interface FolgenListProps extends Pick<
-  FlashListProps<FolgenListItemWithUserData>,
+  FlashListProps<FolgeListItemWithUserData>,
   "ListHeaderComponent"
 > {
   detailPathname: FolgeDetailPathname;

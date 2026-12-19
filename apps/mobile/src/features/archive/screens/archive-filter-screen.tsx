@@ -1,6 +1,5 @@
 import type { SearchState } from "@ddfdb/client";
 
-// import { Button, Host, Picker, Row, Spacer, Text } from "@expo/ui";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
@@ -15,7 +14,6 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 export function ArchiveFilterScreen() {
   const router = useRouter();
-  // const searchOptionsQuery = useFolgenSearchOptions();
   const { state, updateState } = useArchiveFilters();
   const [stateDraft, setStateDraft] = useState<SearchState>(state);
 

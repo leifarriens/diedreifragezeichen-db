@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { FolgenListItemWithUserData } from "@ddfdb/client";
+import type { FolgeListItemWithUserData } from "@ddfdb/client";
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,7 +33,7 @@ vi.mock("@/features/ratings/components/folgen-rating-display", () => ({
   FolgenRatingDisplay: () => null,
 }));
 
-const folge: FolgenListItemWithUserData = {
+const folge: FolgeListItemWithUserData = {
   artwork: "https://example.com/artwork.jpg",
   authors: [],
   bookmarkedAt: null,
@@ -45,13 +45,10 @@ const folge: FolgenListItemWithUserData = {
   listenedAt: null,
   number: 1,
   releaseDate: null,
-  scriptAuthors: [],
   title: "Folge 1",
-  totalDuration: null,
   type: "serie",
   userRating: null,
   userRatingUpdatedAt: null,
-  voiceRoles: [],
 };
 
 class TestPointerEvent extends MouseEvent {

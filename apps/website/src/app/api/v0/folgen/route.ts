@@ -1,5 +1,10 @@
-import type { FolgeListItem } from "@ddfdb/client";
+import type {
+  DefaultFolgeField,
+  FolgeField,
+  FolgeItem,
+} from "@ddfdb/client/folgen";
 
+import { defaultFolgeFields, folgeFields } from "@ddfdb/client/folgen";
 import {
   createSearchEngine,
   searchCriteriaSchema,
@@ -10,15 +15,20 @@ import * as z from "zod";
 
 import type {
   ErrorResponseV0,
-  PaginatedResponse,
+  PaginatedResponseV0,
 } from "@/features/api/contracts";
 
-import { getFolgeListItems } from "@/server/queries/folgen";
+import { getAllFolgenWithCommunityRatings } from "@/server/queries/folgen";
 
 const searchParamsSchema = z
   .strictObject({
+    fields: z
+      .string()
+      .transform((value) => value.split(",").map((field) => field.trim()))
+      .pipe(z.array(z.enum(folgeFields)).min(1))
+      .optional(),
     limit: z.coerce.number().int().min(25).optional(),
-    offset: z.coerce.number().int().min(0).default(0),
+    page: z.coerce.number().int().min(1).default(1),
     q: z
       .string()
       .max(100)
@@ -30,7 +40,7 @@ const searchParamsSchema = z
     sortBy: z.string().optional(),
     sortOrder: z.string().optional(),
   })
-  .transform(({ q, sortBy, sortOrder, ...pagination }, ctx) => {
+  .transform(({ fields, page, q, sortBy, sortOrder, ...pagination }, ctx) => {
     const term = q === "" ? undefined : q;
     const by = sortBy ?? (term ? "relevance" : "releaseDate");
     const order = sortOrder?.toUpperCase() ?? "DESC";
@@ -87,17 +97,21 @@ const searchParamsSchema = z
       return z.NEVER;
     }
 
-    return result.data;
+    return { fields, page, ...result.data };
   });
 
-export type FolgenResponseV0 =
-  ErrorResponseV0<typeof searchParamsSchema> | FolgenSuccessResponseV0;
-
-type FolgenSuccessResponseV0 = PaginatedResponse<FolgeListItem>;
+export type FolgenResponseV0<K extends FolgeField = DefaultFolgeField> =
+  | ErrorResponseV0<typeof searchParamsSchema>
+  | PaginatedResponseV0<Pick<FolgeItem, "id" | K>>;
 
 export async function GET(
   request: NextRequest,
-): Promise<NextResponse<FolgenResponseV0>> {
+): Promise<
+  NextResponse<
+    | ErrorResponseV0<typeof searchParamsSchema>
+    | PaginatedResponseV0<Partial<FolgeItem> & Pick<FolgeItem, "id">>
+  >
+> {
   const searchParamsResult = searchParamsSchema.safeParse(
     Object.fromEntries(request.nextUrl.searchParams),
   );
@@ -111,33 +125,31 @@ export async function GET(
     );
   }
 
-  const folgen = await getFolgeListItems();
+  const folgen = await getAllFolgenWithCommunityRatings();
   const engine = await createSearchEngine(folgen);
 
-  const options = searchParamsResult.data;
+  const { fields, page, ...options } = searchParamsResult.data;
 
-  const { count, results } = await engine.search(options);
+  const { count, results } = await engine.search({
+    ...options,
+    offset: (page - 1) * (options.limit ?? folgen.length),
+  });
+  const selectedFields = fields
+    ? folgeFields.filter((field) => field === "id" || fields.includes(field))
+    : defaultFolgeFields;
 
   return NextResponse.json(
     {
       limit: options.limit ?? count,
-      offset: options.offset ?? 0,
+      page,
       total: count,
-      // NOTE: object order determines API response shape
+      // Preserve the existing response property order.
       // eslint-disable-next-line perfectionist/sort-objects
-      items: results.map((f) => ({
-        artwork: f.artwork,
-        authors: f.authors,
-        communityRating: f.communityRating,
-        cover: f.cover,
-        id: f.id,
-        number: f.number,
-        releaseDate: f.releaseDate,
-        scriptAuthors: f.scriptAuthors,
-        title: f.title,
-        totalDuration: f.totalDuration,
-        type: f.type,
-        voiceRoles: f.voiceRoles,
+      items: results.map((folge) => ({
+        ...(Object.fromEntries(
+          selectedFields.map((field) => [field, folge[field]]),
+        ) as Partial<FolgeItem>),
+        id: folge.id,
       })),
     },
     {

@@ -1,5 +1,5 @@
 import "server-only";
-import type { FolgeListItem } from "@ddfdb/client";
+import type { SearchableFolgeListItem } from "@ddfdb/client";
 
 import {
   enrichFolgenWithCommunityRatings,
@@ -62,8 +62,20 @@ export async function getFolgeByLegacyId(legacyId: string) {
   );
 }
 
+export async function getFolgeWithCommunityRatingById(
+  folgeId: number,
+): Promise<FolgeWithCommunityRating | null> {
+  const folgen = await getAllFolgenWithCommunityRatings();
+
+  const folge = folgen.find((f) => f.id === folgeId);
+
+  return folge ?? null;
+}
+
 /** Returns only the public fields needed for episode lists and client search. */
-export async function getFolgeListItems(): Promise<FolgeListItem[]> {
+export async function getSearchableFolgenListItems(): Promise<
+  SearchableFolgeListItem[]
+> {
   const folgen = await getAllFolgenWithCommunityRatings();
 
   return folgen.map((folge) => ({
@@ -83,14 +95,4 @@ export async function getFolgeListItems(): Promise<FolgeListItem[]> {
     type: folge.type,
     voiceRoles: folge.voiceRoles,
   }));
-}
-
-export async function getFolgeWithCommunityRatingById(
-  folgeId: number,
-): Promise<FolgeWithCommunityRating | null> {
-  const folgen = await getAllFolgenWithCommunityRatings();
-
-  const folge = folgen.find((f) => f.id === folgeId);
-
-  return folge ?? null;
 }

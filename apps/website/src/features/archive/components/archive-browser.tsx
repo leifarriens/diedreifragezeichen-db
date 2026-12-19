@@ -2,7 +2,7 @@
 
 import type { SearchOptions } from "@ddfdb/archiv/contracts";
 
-import { type FolgeListItem, useSearch } from "@ddfdb/client";
+import { type SearchableFolgeListItem, useSearch } from "@ddfdb/client";
 
 import { Wrapper } from "@/components/ui/wrapper";
 import { FolgenGrid } from "@/features/folgen/components/folgen-grid";
@@ -13,7 +13,7 @@ import { ArchiveBrowserSearchCriteria } from "./archive-browser-search-criteria"
 import { ResetFilterButton } from "./reset-filter-button";
 
 interface ArchiveBrowserProps {
-  folgen: FolgeListItem[];
+  folgen: SearchableFolgeListItem[];
   searchOptions: SearchOptions;
 }
 

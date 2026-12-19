@@ -12,6 +12,7 @@ import { createSubstringTokenizer } from "./tokenizer";
 
 export type FolgeType = z.infer<typeof folgeTypeSchema>;
 
+/** Episode fields used by client search, filtering, and sorting. */
 export interface SearchableFolge {
   authors: string[];
   communityRating: null | {

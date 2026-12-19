@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   getAllFolgenWithCommunityRatings,
-  getFolgeListItems,
   getFolgeWithCommunityRatingById,
+  getSearchableFolgenListItems,
 } from "./folgen";
 import { getAllCommunityRatings } from "./ratings";
 
@@ -62,7 +62,7 @@ describe("getFolgeListItems", () => {
       },
     ]);
 
-    await expect(getFolgeListItems()).resolves.toStrictEqual([
+    await expect(getSearchableFolgenListItems()).resolves.toStrictEqual([
       {
         artwork: folge.artwork,
         authors: folge.authors,
@@ -95,7 +95,7 @@ describe("getFolgeListItems", () => {
       },
     ]);
 
-    const [item] = await getFolgeListItems();
+    const [item] = await getSearchableFolgenListItems();
 
     expect(item).toMatchObject({
       artwork: null,
@@ -110,7 +110,7 @@ describe("getFolgeListItems", () => {
   it("returns an empty list when no episodes exist", async () => {
     getFolgen.mockResolvedValue([]);
 
-    await expect(getFolgeListItems()).resolves.toStrictEqual([]);
+    await expect(getSearchableFolgenListItems()).resolves.toStrictEqual([]);
   });
 
   it("leaves the full-record query unchanged", async () => {

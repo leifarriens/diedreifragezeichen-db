@@ -2,7 +2,7 @@ import { selectCollectionFolgen } from "@ddfdb/core";
 import { l } from "@ddfdb/core/labels";
 import { useMemo } from "react";
 
-import { useFolgenWithCommunityRating } from "@/api/use-folgen-with-community-rating";
+import { useFolgen } from "@/api/use-folgen";
 import { UserCollection } from "@/features/user-collection/user-collection";
 
 import { useUserListened } from "../use-listened";
@@ -45,7 +45,7 @@ export function ListenedScreen() {
 }
 
 function useUserListenedFolgen() {
-  const folgenQuery = useFolgenWithCommunityRating();
+  const folgenQuery = useFolgen();
   const useUserListenedQuery = useUserListened();
 
   function refresh() {

@@ -1,7 +1,8 @@
 import type { Folge } from "@ddfdb/archiv/contracts";
 import type { CommunityRatingSummary, FolgeUserData } from "@ddfdb/core";
+import type { SearchableFolge } from "@ddfdb/core/search";
 
-/** Episode data needed for list rendering, client search, and sorting. */
+/** Public episode data used to display a list item. */
 export type FolgeListItem = Pick<
   Folge,
   | "artwork"
@@ -10,13 +11,16 @@ export type FolgeListItem = Pick<
   | "id"
   | "number"
   | "releaseDate"
-  | "scriptAuthors"
   | "title"
-  | "totalDuration"
   | "type"
-  | "voiceRoles"
 > & {
   communityRating: null | Pick<CommunityRatingSummary, "score">;
 };
 
-export type FolgenListItemWithUserData = FolgeListItem & FolgeUserData;
+export type FolgeListItemWithUserData = FolgeListItem & FolgeUserData;
+
+/** Display data combined with the fields needed for client search. */
+export type SearchableFolgeListItem = FolgeListItem & SearchableFolge;
+
+export type SearchableFolgeListItemWithUserData = FolgeUserData &
+  SearchableFolgeListItem;

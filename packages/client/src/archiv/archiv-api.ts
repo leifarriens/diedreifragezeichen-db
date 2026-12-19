@@ -1,6 +1,14 @@
 import type { Folge, SearchOptions } from "@ddfdb/archiv/contracts";
 
-export type ArchivApiErrorCode = "http" | "invalid-response" | "network";
+import type { ApiErrorCode, ApiFetch } from "../http";
+
+import {
+  archiveFolgeSchema,
+  archiveSearchOptionsSchema,
+} from "../folge-schemas";
+import { normalizeBaseUrl, requestJson } from "../http";
+
+export type ArchivApiErrorCode = ApiErrorCode;
 
 export interface ArchivApiOptions {
   baseUrl: string;
@@ -8,10 +16,7 @@ export interface ArchivApiOptions {
   fetch?: ArchivFetch;
 }
 
-export type ArchivFetch = (
-  url: string,
-  options: RequestInit,
-) => Promise<Response>;
+export type ArchivFetch = ApiFetch;
 
 export interface ArchivRequestOptions {
   signal?: AbortSignal;
@@ -23,20 +28,7 @@ export class ArchivApi {
   private readonly fetch: ArchivFetch;
 
   constructor(options: ArchivApiOptions) {
-    const url = new URL(options.baseUrl);
-    if (
-      (url.protocol !== "http:" && url.protocol !== "https:") ||
-      url.username ||
-      url.password ||
-      url.search ||
-      url.hash
-    ) {
-      throw new TypeError(
-        "Archiv API base URL must be an HTTP(S) URL without credentials, query, or fragment",
-      );
-    }
-
-    this.baseUrl = url.toString().replace(/\/+$/, "");
+    this.baseUrl = normalizeBaseUrl(options.baseUrl, "Archiv");
     this.fetch = options.fetch ?? ((url, init) => globalThis.fetch(url, init));
   }
 
@@ -48,93 +40,57 @@ export class ArchivApi {
       `/folgen/${encodeURIComponent(id)}`,
       options,
     );
-    if (!isFolge(payload)) {
+    if (!archiveFolgeSchema.safeParse(payload).success) {
       throw new ArchivApiError(
         "Archiv API returned an invalid Folge response",
         "invalid-response",
       );
     }
-    return payload;
+    return payload as Folge;
   }
 
   public async getFolgen(options: ArchivRequestOptions = {}): Promise<Folge[]> {
     const payload = await this.request("/folgen", options);
-    if (!Array.isArray(payload) || !payload.every(isFolge)) {
+    if (
+      !Array.isArray(payload) ||
+      !payload.every(
+        (item: unknown) => archiveFolgeSchema.safeParse(item).success,
+      )
+    ) {
       throw new ArchivApiError(
         "Archiv API returned an invalid Folgen response",
         "invalid-response",
       );
     }
-    return payload;
+    return payload as Folge[];
   }
 
   public async getSearchOptions(
     options: ArchivRequestOptions = {},
   ): Promise<SearchOptions> {
     const payload = await this.request("/search-options", options);
-    if (!isSearchOptions(payload)) {
+    if (!archiveSearchOptionsSchema.safeParse(payload).success) {
       throw new ArchivApiError(
         "Archiv API returned an invalid search options response",
         "invalid-response",
       );
     }
-    return payload;
+    return payload as SearchOptions;
   }
 
   private async request(
     endpoint: string,
     options: ArchivRequestOptions,
   ): Promise<unknown> {
-    let response: Response;
-    try {
-      response = await this.fetch(`${this.baseUrl}${endpoint}`, {
-        ...options,
-        headers: { Accept: "application/json" },
-        method: "GET",
-      });
-    } catch (cause) {
-      // Preserve cancellation/timeout semantics for query libraries and adapters.
-      if (
-        options.signal?.aborted ||
-        (cause instanceof Error &&
-          (cause.name === "AbortError" || cause.name === "TimeoutError"))
-      ) {
-        throw cause;
-      }
-      throw new ArchivApiError(
-        "Archiv API request failed",
-        "network",
-        undefined,
-        { cause },
-      );
-    }
-
-    if (!response.ok) {
-      throw new ArchivApiError(
-        `Archiv API responded with HTTP ${response.status.toString()}`,
-        "http",
-        response.status,
-      );
-    }
-
-    try {
-      const payload: unknown = await response.json();
-      return payload;
-    } catch (cause) {
-      if (
-        options.signal?.aborted ||
-        (cause instanceof Error &&
-          (cause.name === "AbortError" || cause.name === "TimeoutError"))
-      ) {
-        throw cause;
-      }
-      throw new ArchivApiError(
-        "Archiv API returned an invalid JSON response",
-        "invalid-response",
-        response.status,
-        { cause },
-      );
-    }
+    const { payload } = await requestJson(
+      this.fetch,
+      `${this.baseUrl}${endpoint}`,
+      options.signal,
+      "Archiv",
+      ArchivApiError,
+      "Archiv API returned an invalid JSON response",
+    );
+    return payload;
   }
 }
 
@@ -148,77 +104,4 @@ export class ArchivApiError extends Error {
     super(message, options);
     this.name = "ArchivApiError";
   }
-}
-
-function isFolge(value: unknown): value is Folge {
-  if (!isRecord(value)) return false;
-
-  return (
-    typeof value.id === "number" &&
-    Number.isSafeInteger(value.id) &&
-    typeof value.title === "string" &&
-    isNullableInteger(value.number) &&
-    (value.type === "serie" ||
-      value.type === "specials" ||
-      value.type === "kurzgeschichten") &&
-    isNullableString(value.description) &&
-    isNullableString(value.releaseDate) &&
-    isNullableInteger(value.totalDuration) &&
-    isRecord(value.streaming) &&
-    Object.values(value.streaming).every(
-      (service) =>
-        isRecord(service) &&
-        typeof service.id === "string" &&
-        typeof service.link === "string",
-    ) &&
-    isNullableString(value.cover) &&
-    isNullableString(value.weblink) &&
-    isNullableString(value.artwork) &&
-    isStringArray(value.authors) &&
-    isStringArray(value.scriptAuthors) &&
-    Array.isArray(value.voiceRoles) &&
-    value.voiceRoles.every(
-      (credit: unknown) =>
-        isRecord(credit) &&
-        typeof credit.role === "string" &&
-        typeof credit.speaker === "string",
-    )
-  );
-}
-
-function isNullableInteger(value: unknown): value is null | number {
-  return (
-    value === null || (typeof value === "number" && Number.isSafeInteger(value))
-  );
-}
-
-function isNullableString(value: unknown): value is null | string {
-  return value === null || typeof value === "string";
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isSearchOptions(value: unknown): value is SearchOptions {
-  if (!isRecord(value)) return false;
-
-  return (
-    isStringArray(value.speakers) &&
-    isStringArray(value.roles) &&
-    isStringArray(value.authors) &&
-    isStringArray(value.scriptAuthors) &&
-    Array.isArray(value.types) &&
-    value.types.every(
-      (type) =>
-        type === "serie" || type === "specials" || type === "kurzgeschichten",
-    )
-  );
-}
-
-function isStringArray(value: unknown): value is string[] {
-  return (
-    Array.isArray(value) &&
-    value.every((item: unknown) => typeof item === "string")
-  );
 }

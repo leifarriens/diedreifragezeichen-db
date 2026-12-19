@@ -1,22 +1,29 @@
 import { useQuery } from "@tanstack/react-query";
 
-import type { FolgenResponseV0 } from "@/app/api/v0/folgen/route";
+import { folgenApi } from "../folgen-api";
 
 export function useFolgen() {
   const query = useQuery({
-    queryFn: async () => {
-      const response = await fetch("/api/v0/folgen");
+    queryFn: async ({ signal }) => {
+      const res = await folgenApi.getFolgen({
+        fields: [
+          "artwork",
+          "authors",
+          "communityRating",
+          "cover",
+          "id",
+          "number",
+          "releaseDate",
+          "scriptAuthors",
+          "title",
+          "totalDuration",
+          "type",
+          "voiceRoles",
+        ],
+        signal,
+      });
 
-      if (!response.ok) {
-        throw new Error("Failed to fetch folgen");
-      }
-      const data = (await response.json()) as FolgenResponseV0;
-
-      if ("errors" in data) {
-        throw new Error("Failed to fetch folgen");
-      }
-
-      return data.items;
+      return res.items;
     },
     queryKey: ["folgen"],
     staleTime: 1000 * 60 * 60 * 24, // 24 hours

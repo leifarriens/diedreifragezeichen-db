@@ -1,4 +1,4 @@
-import type { FolgenListItemWithUserData } from "@ddfdb/client";
+import type { FolgeListItemWithUserData } from "@ddfdb/client";
 
 import styles from "@/components/ui/grid/grid.module.css";
 
@@ -12,7 +12,7 @@ interface FolgenGridProps {
     description?: string | undefined;
     title: string | undefined;
   };
-  folgen: FolgenListItemWithUserData[];
+  folgen: FolgeListItemWithUserData[];
 }
 
 export function FolgenGrid({

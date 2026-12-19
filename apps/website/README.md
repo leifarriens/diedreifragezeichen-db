@@ -26,6 +26,12 @@ Next.js application for the public website and user-facing API. User authenticat
 
 The `/login` page and mobile app use email OTP for sign-in. A user account is created after the first successful OTP verification, so there is no separate sign-up step. In development, verification codes are printed by the website server's console email transport. Production email delivery uses Resend and requires `RESEND_API_KEY` plus a verified `RESEND_FROM_EMAIL` sender. Authenticated website users can view their profile at `/profil`; unauthenticated requests are redirected to `/login`. The mobile app's Expo Web origin is controlled by `TRPC_CORS_ORIGINS` in `.env.local`.
 
+## Folgen API field selection
+
+See the [v0 REST API reference](../../README.md#v0-rest-api) for search, pagination, sorting, field selection, and response details.
+
+Available fields are `artwork`, `authors`, `communityRating`, `cover`, `description`, `id`, `number`, `releaseDate`, `scriptAuthors`, `streaming`, `title`, `totalDuration`, `type`, `voiceRoles`, and `weblink`. Names are case-sensitive, whitespace around names is ignored, and duplicates are allowed. Empty or unknown names return HTTP 400.
+
 ## Run E2E tests
 
 From the repository root, you can run the end-to-end tests for the website using:

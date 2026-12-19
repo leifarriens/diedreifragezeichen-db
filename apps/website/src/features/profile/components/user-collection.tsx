@@ -1,6 +1,6 @@
 "use client";
 
-import type { FolgeListItem } from "@ddfdb/client";
+import type { SearchableFolgeListItem } from "@ddfdb/client";
 
 import { type UserDataSortOption } from "@ddfdb/core";
 import { useState } from "react";
@@ -19,7 +19,7 @@ export interface CollectionSortChoice {
 
 interface UserCollectionProps<Options extends readonly CollectionSortChoice[]> {
   emptyMessage: string;
-  folgen: FolgeListItem[];
+  folgen: SearchableFolgeListItem[];
   /** Initial selection only. Remount with a new key to reset the collection. */
   initialSortValue: NoInfer<Options[number]["value"]>;
   searchPlaceholder: string;
