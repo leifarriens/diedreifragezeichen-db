@@ -22,6 +22,10 @@ export class ArchivePage {
     return this.page.getByRole("link", { exact: true, name });
   }
 
+  getFolgen() {
+    return this.page.getByRole("article");
+  }
+
   getNoResults() {
     return this.page.getByText("Keine Folgen gefunden", { exact: true });
   }

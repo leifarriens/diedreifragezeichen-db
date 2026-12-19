@@ -1,6 +1,6 @@
 # Datenschutzerklärung
 
-Zuletzt aktualisiert: 4. November 2026
+Zuletzt aktualisiert: 19. Dezember 2026
 
 ## 1. Verantwortlicher und Geltungsbereich
 
@@ -33,6 +33,18 @@ Verarbeitet werden insbesondere Zeitpunkt, aufgerufene Adresse und Seitenpfad, d
 Soweit dabei personenbezogene Daten verarbeitet werden, ist die Rechtsgrundlage Art. 6 Abs. 1 lit. f DSGVO; mein berechtigtes Interesse ist die datensparsame statistische Auswertung zur Verbesserung des nicht kommerziellen Angebots. Das Widerspruchsrecht ist in Abschnitt 8 beschrieben. Für mögliche Übermittlungen in Drittländer gelten die Hinweise in Abschnitt 6.
 
 **Speicherdauer:** Die auf 24 Stunden begrenzte Besucherkennung ist von der Speicherung der Analyseereignisse und Statistiken zu unterscheiden. Im Hobby-Tarif beträgt das garantierte Auswertungsfenster laut Vercels [Tarifinformationen](https://vercel.com/docs/analytics/limits-and-pricing) **einen Monat**. Vercel weist darauf hin, dass Analysedaten auch länger gespeichert werden können, um bei einem Tarifwechsel längere Auswertungen zu ermöglichen; das Auswertungsfenster ist daher keine verbindliche Löschfrist. Weitere Angaben enthält Vercels [Dokumentation zum Datenschutz bei Web Analytics](https://vercel.com/docs/analytics/privacy-policy).
+
+### Fehlerüberwachung mit Sentry
+
+Zur Erkennung und Behebung unerwarteter Fehler verwende ich **Sentry** von Functional Software, Inc., 45 Fremont Street, 8th Floor, San Francisco, CA 94105, USA. Bei einem Fehler auf dem Server oder in der Edge-Laufzeit können ein Fehlerereignis mit Zeitpunkt, technischer Fehlermeldung, Stacktrace und Angaben zur Anwendungsversion und Betriebsumgebung an Sentry übermittelt werden. Fehlermeldungen und Stacktraces können im Einzelfall personenbezogene Daten enthalten.
+
+Die Integration ist auf Datensparsamkeit eingestellt: Benutzerkontext, Anfrageinformationen einschließlich Cookies, Headern und Anfrageinhalten sowie Breadcrumbs und Anhänge werden aus Fehlerereignissen entfernt. Im Browser wird kein Sentry-SDK ausgeführt; Browserfehler werden nicht unmittelbar an Sentry übermittelt. Sitzungsaufzeichnungen (Session Replay), automatisches Session-Tracking und Performance-Tracing sind nicht aktiviert. Die Konfiguration schließt eine Verarbeitung personenbezogener Daten durch den Anbieter nicht vollständig aus.
+
+Sentry speichert Fehlerereignisse für die gewählte EU-Region nach eigenen Angaben in Frankfurt am Main; auch zugehörige Sicherungen verbleiben in der EU. Ein EU-Speicherort schließt Zugriffe oder weitere Verarbeitungen außerhalb der EU bzw. des EWR nicht aus; insbesondere können bestimmte Konto- und Organisationsmetadaten in den USA gespeichert werden. Weitere Informationen enthalten die [Angaben zu Sentrys Speicherorten](https://docs.sentry.io/organization/data-storage-location/) und die [Datenschutzerklärung von Sentry](https://sentry.io/privacy/).
+
+Soweit personenbezogene Daten verarbeitet werden, ist die Rechtsgrundlage Art. 6 Abs. 1 lit. f DSGVO; mein berechtigtes Interesse ist der zuverlässige Betrieb der Website und die Behebung von Fehlern. Das Widerspruchsrecht ist in Abschnitt 8 beschrieben. Für mögliche Drittlandübermittlungen gelten die Hinweise in Abschnitt 6.
+
+**Speicherdauer:** Fehlerereignisse sind im verwendeten Tarif laut Sentry grundsätzlich **30 Tage** verfügbar. Für andere Datenarten und Betriebsdaten können abweichende Fristen gelten; Einzelheiten enthält Sentrys [Übersicht der Aufbewahrungsfristen](https://docs.sentry.io/security-legal-pii/security/data-retention-periods/).
 
 ## 3. Freiwilliges Benutzerkonto
 
@@ -86,11 +98,11 @@ Eine darüber hinausgehende Speicherung erfolgt nur, soweit dafür ein fortbeste
 
 ## 6. Dienstleister und Übermittlungen in Drittländer
 
-Empfänger personenbezogener Daten sind im beschriebenen Umfang **Vercel**, **Neon / Databricks** und **Resend** sowie deren eingesetzte Infrastruktur- und Supportdienstleister. Dabei können Daten auch außerhalb der EU bzw. des EWR verarbeitet werden, insbesondere in den **USA**. Ein Datenbankstandort in der EU schließt solche Zugriffe nicht aus.
+Empfänger personenbezogener Daten sind im beschriebenen Umfang **Vercel**, **Neon / Databricks**, **Resend** und **Sentry / Functional Software** sowie deren eingesetzte Infrastruktur- und Supportdienstleister. Dabei können Daten auch außerhalb der EU bzw. des EWR verarbeitet werden, insbesondere in den **USA**. Ein Speicherort in der EU schließt solche Zugriffe nicht aus.
 
 Vercel erklärt in seiner [Datenschutzerklärung](https://vercel.com/legal/privacy-notice#data-privacy-framework), am **EU-US Data Privacy Framework** teilzunehmen. Für Übermittlungen, die von dieser Zertifizierung erfasst sind, besteht ein Angemessenheitsbeschluss nach Art. 45 DSGVO. Informationen zur Zertifizierung bietet die [Teilnehmerliste des Data Privacy Framework](https://www.dataprivacyframework.gov/participant/Vercel).
 
-Die [Neon-Vertragsbedingungen](https://neon.com/platform-terms) beziehen das [Databricks-Vertragswerk](https://www.databricks.com/legal/mcsa) einschließlich der [Auftragsverarbeitungsvereinbarung](https://www.databricks.com/legal/dpa) ein. Auch die [Resend-Auftragsverarbeitungsvereinbarung](https://resend.com/legal/dpa) ist nach ihrem Wortlaut Bestandteil der Nutzungsvereinbarung. Diese Vereinbarungen sehen für entsprechende Drittlandübermittlungen insbesondere **EU-Standardvertragsklauseln** als Garantien nach Art. 46 DSGVO vor. Die Regelungen sind über die genannten Links zugänglich; weitere Informationen und gegebenenfalls Kopien der einschlägigen Garantien können Sie über die Kontaktadresse in Abschnitt 1 anfordern.
+Die [Neon-Vertragsbedingungen](https://neon.com/platform-terms) beziehen das [Databricks-Vertragswerk](https://www.databricks.com/legal/mcsa) einschließlich der [Auftragsverarbeitungsvereinbarung](https://www.databricks.com/legal/dpa) ein. Auch die [Resend-Auftragsverarbeitungsvereinbarung](https://resend.com/legal/dpa) ist nach ihrem Wortlaut Bestandteil der Nutzungsvereinbarung. Diese Vereinbarungen sehen für entsprechende Drittlandübermittlungen insbesondere **EU-Standardvertragsklauseln** als Garantien nach Art. 46 DSGVO vor. Sentry stellt ebenfalls eine [Auftragsverarbeitungsvereinbarung](https://sentry.io/legal/dpa/) mit Regelungen zu Drittlandübermittlungen zur Verfügung. Die Regelungen sind über die genannten Links zugänglich; weitere Informationen und gegebenenfalls Kopien der einschlägigen Garantien können Sie über die Kontaktadresse in Abschnitt 1 anfordern.
 
 ## 7. Folgeninformationen, Bilder und externe Links
 

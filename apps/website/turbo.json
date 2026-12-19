@@ -9,6 +9,10 @@
     "build": {
       "outputs": [".next/**", "!.next/cache/**"],
       "env": [
+        "NEXT_PUBLIC_SENTRY_DSN",
+        "SENTRY_AUTH_TOKEN",
+        "SENTRY_ORG",
+        "SENTRY_PROJECT",
         "BETTER_AUTH_SECRET",
         "BETTER_AUTH_URL",
         "CRON_SECRET",
@@ -24,6 +28,7 @@
     },
     "dev": {
       "env": [
+        "NEXT_PUBLIC_SENTRY_DSN",
         "BETTER_AUTH_SECRET",
         "BETTER_AUTH_URL",
         "CRON_SECRET",

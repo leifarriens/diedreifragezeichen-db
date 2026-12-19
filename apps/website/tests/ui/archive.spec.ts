@@ -20,11 +20,33 @@ const test = base.extend<{ archivePage: ArchivePage }>({
 });
 
 test.describe("archive", () => {
+  test("shows loaded eager and lazy cover images", async ({ archivePage }) => {
+    const eagerCover = archivePage
+      .getFolgen()
+      .locator('img[alt^="Cover für "][loading="eager"]')
+      .first();
+    const lazyCover = archivePage
+      .getFolgen()
+      .locator('img[alt^="Cover für "][loading="lazy"]')
+      .first();
+
+    for (const cover of [eagerCover, lazyCover]) {
+      await cover.scrollIntoViewIfNeeded();
+      await expect(cover).toBeVisible();
+      await expect(cover).toHaveCSS("opacity", "1");
+      await expect
+        .poll(() =>
+          cover.evaluate((image: HTMLImageElement) => image.naturalWidth),
+        )
+        .toBeGreaterThan(0);
+    }
+  });
+
   test("finds and opens a folge", async ({ archivePage, page }) => {
     await archivePage.search("feuermond");
     const result = archivePage.getFolge(seriesEpisode);
     await expect(result).toBeVisible();
-    await expect(page.getByRole("article")).toHaveCount(1);
+    await expect(archivePage.getFolgen()).toHaveCount(1);
     const href = await result.getAttribute("href");
     expect(href).toMatch(/^\/folge\/\d+$/);
     if (!href) throw new Error("Episode has no destination");

@@ -26,6 +26,18 @@ Next.js application for the public website and user-facing API. User authenticat
 
 The `/login` page and mobile app use email OTP for sign-in. A user account is created after the first successful OTP verification, so there is no separate sign-up step. In development, verification codes are printed by the website server's console email transport. Production email delivery uses Resend and requires `RESEND_API_KEY` plus a verified `RESEND_FROM_EMAIL` sender. Authenticated website users can view their profile at `/profil`; unauthenticated requests are redirected to `/login`. The mobile app's Expo Web origin is controlled by `TRPC_CORS_ORIGINS` in `.env.local`.
 
+## Error monitoring
+
+Set `NEXT_PUBLIC_SENTRY_DSN` to the website project's DSN at build time and runtime to report uncaught server and Edge errors to Sentry Issues. Without a DSN, reporting is disabled. Configure it for each deployment environment. Despite the variable's name, it is only used by the server and Edge SDK configurations; browser error monitoring is disabled.
+
+For readable production stack traces, set `SENTRY_ORG`, `SENTRY_PROJECT`, and the secret `SENTRY_AUTH_TOKEN` in the build environment. Source maps are uploaded when the token is present. Keep the token out of version control and browser variables. Tracing and session replay are not enabled.
+
+Sentry is configured to minimize data: automatic collection categories are disabled, and user, request, breadcrumb, and other context fields are removed from error events. Error messages and stack traces are retained and can still contain personal information. In Sentry's **Project Settings > Processing > Security & Privacy**, enable IP address scrubbing and configure advanced scrubbing for geographic information. Review the [privacy policy](src/app/legal/privacy/page.md) and Sentry's data handling before production use.
+
+The website uses Sentry's EU organization. Ensure the DSN, organization, project, and auth token in each deployment environment belong to that organization. When switching regions, Sentry requires a new organization; historical events and settings remain in the old one.
+
+To verify reporting, temporarily trigger a server-side test exception in a non-production environment, then check **Issues** in Sentry. Remove the test code afterward. Browser-only exceptions are not reported.
+
 ## Folgen API field selection
 
 See the [v0 REST API reference](../../README.md#v0-rest-api) for search, pagination, sorting, field selection, and response details.
