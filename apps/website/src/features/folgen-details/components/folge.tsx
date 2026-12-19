@@ -184,25 +184,33 @@ export async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
           </div>
 
           <div className="mt-12 space-y-8 md:mt-28 lg:space-y-14">
-            {description && (
-              <Card>
-                <h2 className="mb-4 text-2xl font-medium">Zusammenfassung</h2>
-                <p>{description}</p>
-              </Card>
-            )}
+            <Card>
+              <h2 className="mb-4 text-2xl font-medium">Inhalt</h2>
+              <p>
+                {description ?? (
+                  <span className="text-neutral-400 italic">
+                    Noch keine Inhaltsangabe vorhanden
+                  </span>
+                )}
+              </p>
+            </Card>
 
             <div
               className={cn("grid gap-8 lg:gap-14", {
                 "md:grid-cols-3": hasAuthors,
               })}
             >
-              {voiceRoles.length > 0 && (
-                <ExpandableCard
-                  className="text-sm md:col-span-2 md:text-base"
-                  initialHeight={200}
-                >
-                  <h2 className="mb-4 text-2xl font-medium">Sprechrollen</h2>
+              <ExpandableCard
+                className="text-sm md:col-span-2 md:text-base"
+                initialHeight={200}
+              >
+                <h2 className="mb-4 text-2xl font-medium">Sprechrollen</h2>
 
+                {voiceRoles.length === 0 ? (
+                  <span className="text-neutral-400 italic">
+                    Noch keine Informationen vorhanden
+                  </span>
+                ) : (
                   <table className="w-full table-fixed border-separate border-spacing-y-2">
                     <tbody>
                       {voiceRoles.map(({ role, speaker }) => (
@@ -235,8 +243,8 @@ export async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
                       ))}
                     </tbody>
                   </table>
-                </ExpandableCard>
-              )}
+                )}
+              </ExpandableCard>
 
               {hasAuthors && (
                 <Card className="self-start">

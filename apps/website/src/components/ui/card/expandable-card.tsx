@@ -14,12 +14,27 @@ export function ExpandableCard({
   ...props
 }: ExpandableCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [hasOverflow, setHasOverflow] = useState(false);
   const [height, setHeight] = useState<"auto" | number>(initialHeight);
-  const cardRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const animationFrameRef = useRef<null | number>(null);
   const id = useId();
+
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+
+    const measure = () => {
+      setHasOverflow(content.getBoundingClientRect().height > initialHeight);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    return () => {
+      observer.disconnect();
+    };
+  }, [initialHeight]);
 
   useEffect(() => {
     return () => {
@@ -67,7 +82,7 @@ export function ExpandableCard({
   }
 
   return (
-    <Card {...props} ref={cardRef}>
+    <Card {...props}>
       <div
         className="overflow-hidden transition-[height] duration-300 ease-in-out motion-reduce:transition-none"
         id={id}
@@ -78,10 +93,11 @@ export function ExpandableCard({
         }}
         ref={panelRef}
         style={{
-          height,
-          maskImage: isExpanded
-            ? undefined
-            : "linear-gradient(to top, transparent, black 2lh)",
+          height: hasOverflow ? height : "auto",
+          maskImage:
+            isExpanded || !hasOverflow
+              ? undefined
+              : "linear-gradient(to top, transparent, black 2lh)",
         }}
       >
         <div className="flow-root" ref={contentRef}>
@@ -89,17 +105,19 @@ export function ExpandableCard({
         </div>
       </div>
 
-      <button
-        aria-controls={id}
-        aria-expanded={isExpanded}
-        className="mt-4 cursor-pointer hover:opacity-80"
-        onClick={toggleExpanded}
-        type="button"
-      >
-        <div className="flex flex-col items-center justify-center">
-          <span>{isExpanded ? "Weniger anzeigen" : "Mehr anzeigen"}</span>
-        </div>
-      </button>
+      {hasOverflow && (
+        <button
+          aria-controls={id}
+          aria-expanded={isExpanded}
+          className="mt-4 cursor-pointer hover:opacity-80"
+          onClick={toggleExpanded}
+          type="button"
+        >
+          <div className="flex flex-col items-center justify-center">
+            <span>{isExpanded ? "Weniger anzeigen" : "Mehr anzeigen"}</span>
+          </div>
+        </button>
+      )}
     </Card>
   );
 }
