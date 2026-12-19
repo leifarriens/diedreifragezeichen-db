@@ -1,6 +1,6 @@
 import type { LegacyFolge } from "../types";
 
-import clientPromise from "../db";
+import { getMongoClient } from "../db";
 import * as SpotifyApi from "./spotify";
 import ignorelist from "./spotify-ignore.json";
 
@@ -34,7 +34,7 @@ export function convertFolge(album: SpotifyApi.SpotifyAlbum) {
  */
 export async function syncFolgen() {
   const allAlbums = await SpotifyApi.getAllAlbums();
-  const client = await clientPromise;
+  const client = await getMongoClient();
 
   const db = client.db("test");
 

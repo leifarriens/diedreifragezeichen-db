@@ -2,7 +2,7 @@ import { ObjectId } from "mongodb";
 
 import type { LegacyFolge } from "./types";
 
-import clientPromise from "./db";
+import { getMongoClient } from "./db";
 
 export async function getAllFolgen(
   offset: number,
@@ -60,6 +60,6 @@ export async function getFolgeByMongoId(uuid: string) {
 }
 
 async function getFolgenCollection() {
-  const client = await clientPromise;
+  const client = await getMongoClient();
   return client.db().collection<LegacyFolge>("folgen");
 }
