@@ -19,6 +19,19 @@ uv run scripts/generate_cover_alt_text.py --endpoint http://localhost:8080/folge
 
 `--model` selects the Ollama model and defaults to `gemma4:12b`. Pass `--show-thinking` to stream the model's thinking to stderr when supported by the selected Ollama model; this is off by default. `FOLGEN_URL` can be used instead of `--endpoint`. Set `OLLAMA_URL` to override the Ollama server URL. The startup logs the endpoint, model, output path, and skip counts. Console logs use Python's standard logging with timestamps and subtle terminal colors; colors are omitted when output is redirected. Each processed Folge gets a separate elapsed-time line after its alt text, and total runtime is printed at the end.
 
+## Cover placeholders
+
+Run `scripts/generate_cover_placeholder.py` to generate small WebP data URLs from each Folge's artwork for the Next.js Image placeholder, falling back to its cover if artwork is missing or cannot be fetched. It requires the Archiv service and the website's image proxy at `http://localhost:3000/_next/image`, but does not use Ollama.
+
+```sh
+cd packages/meta-generation
+uv run scripts/generate_cover_placeholder.py
+```
+
+Results are written to `generated/cover-placeholders.json` as `{ "id": ..., "dataUrl": "..." }` objects and saved atomically after each successful image. Reruns skip existing IDs, even if a cover URL changes; remove an entry to regenerate it. Entries missing both images are skipped, and failures are retried on the next run. The script exits nonzero if any entries fail.
+
+Use `--endpoint` or `FOLGEN_URL` to select the Archiv endpoint and `--output` to select the output file. Images are requested at width 640 through the proxy, then resized to at most 10 by 10 pixels before WebP encoding at quality 50. Existing PNG entries must be removed to regenerate them as WebP.
+
 ## Folgen tags
 
 Run `scripts/generate_folgen_tags.py` to categorize each Folge using only its title and description:

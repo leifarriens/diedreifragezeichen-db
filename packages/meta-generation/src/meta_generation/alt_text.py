@@ -2,12 +2,11 @@ import sys
 import time
 from pathlib import Path
 from typing import cast
-from urllib.error import URLError
-from urllib.request import urlopen
 
-from .archiv import fetch_folgen, validate_http_url
+from .archiv import fetch_folgen
 from .cli import create_parser, log_generation_configuration
 from .config import DEFAULT_MODEL, GENERATED_DIR
+from .cover_image import download_cover_image
 from .json_storage import load_json_file, save_json_file
 from .logger import logger
 from .ollama_client import client
@@ -15,27 +14,10 @@ from .ollama_client import client
 DEFAULT_OUTPUT_PATH = GENERATED_DIR / "alt-text.json"
 
 
-def download_image(image_url: str) -> bytes:
-    validate_http_url(image_url, "image_url")
-
-    logger.info("Downloading image from %s", image_url)
-    try:
-        with urlopen(image_url, timeout=30) as response:
-            image = response.read()
-    except URLError as error:
-        message = f"Could not download image from {image_url}: {error}"
-        raise RuntimeError(message) from error
-
-    if not image:
-        raise ValueError(f"No image data received from {image_url}")
-
-    return image
-
-
 def generate_alt_text(
     image_url: str, model: str = DEFAULT_MODEL, show_thinking: bool = False
 ) -> str:
-    image = download_image(build_image_proxy_url(image_url, 640))
+    image = download_cover_image(image_url)
     logger.info("Generating alt text")
     chat_request = {
         "model": model,
@@ -199,10 +181,6 @@ def generate_missing_alt_text(
         save_json_file(output_path, results)
 
     return failed_count, missing_artwork_count, len(results)
-
-
-def build_image_proxy_url(image_url: str, width: int) -> str:
-    return f"http://localhost:3000/_next/image?url={image_url}&w={width}&q=85"
 
 
 def main() -> int:

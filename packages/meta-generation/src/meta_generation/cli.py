@@ -7,7 +7,7 @@ from .logger import logger
 
 
 def create_parser(
-    description: str, default_output_path: Path
+    description: str, default_output_path: Path, *, include_model: bool = True
 ) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument(
@@ -21,11 +21,12 @@ def create_parser(
         default=default_output_path,
         help=f"JSON output file (default: {default_output_path})",
     )
-    parser.add_argument(
-        "--model",
-        default=DEFAULT_MODEL,
-        help=f"Ollama model to use (default: {DEFAULT_MODEL})",
-    )
+    if include_model:
+        parser.add_argument(
+            "--model",
+            default=DEFAULT_MODEL,
+            help=f"Ollama model to use (default: {DEFAULT_MODEL})",
+        )
     return parser
 
 

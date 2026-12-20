@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "exports": {
     "./generated/alt-text.json": "./generated/alt-text.json",
+    "./generated/cover-placeholders.json": "./generated/cover-placeholders.json",
     "./generated/tags.json": "./generated/tags.json"
   }
 }
