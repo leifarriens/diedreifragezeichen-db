@@ -1,6 +1,7 @@
 export const STREAMING_SERVICES = {
   amazonMusic: "Amazon Music",
   appleMusic: "Apple Music",
+  bookbeat: "BookBeat",
   deezer: "Deezer",
   spotify: "Spotify",
   youtubeMusic: "YouTube Music",

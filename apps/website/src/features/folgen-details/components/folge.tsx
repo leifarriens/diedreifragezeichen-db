@@ -20,7 +20,7 @@ import { Wrapper } from "@/components/ui/wrapper";
 import { FolgenBookmarkButtonForFolge } from "@/features/bookmarks/folgen-bookmark-button";
 import { FolgenCollections } from "@/features/folgen-collections/folgen-collections";
 import { FolgenCover } from "@/features/folgen/components/folgen-cover";
-import { FolgenStreamingLinks } from "@/features/folgen/folgen-streaming-links/folge-streaming-links";
+import { FolgeStreamingLinks } from "@/features/folgen/folgen-streaming-links/folge-streaming-links";
 import { FolgenListenedButtonForFolge } from "@/features/listened/folgen-listened-button";
 import { FolgenRatingDisplay } from "@/features/ratings/components/folgen-rating-display";
 import { FolgenUserRating } from "@/features/ratings/components/folgen-user-rating";

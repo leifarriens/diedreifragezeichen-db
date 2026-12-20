@@ -6,12 +6,13 @@ import { STREAMING_SERVICES, type StreamingService } from "@ddfdb/core";
 import {
   AmazonMusicIcon,
   AppleMusicIcon,
+  BookBeatIcon,
   DeezerIcon,
   SpotifyIcon,
   type StreamingIconProps,
   YoutubeMusicIcon,
 } from "@/components/icons/streaming-icons";
-import { ExternalLink } from "@/components/ui/external-link/external-link";
+import { ExternalLink } from "@/components/ui/external-link";
 
 const STREAMING_SERVICE_ICONS: Record<
   StreamingService,
@@ -19,16 +20,17 @@ const STREAMING_SERVICE_ICONS: Record<
 > = {
   amazonMusic: AmazonMusicIcon,
   appleMusic: AppleMusicIcon,
+  bookbeat: BookBeatIcon,
   deezer: DeezerIcon,
   spotify: SpotifyIcon,
   youtubeMusic: YoutubeMusicIcon,
 };
 
-interface FolgenStreamingLinksProps {
+interface FolgeStreamingLinksProps {
   streaming: Folge["streaming"];
 }
 
-export function FolgenStreamingLinks({ streaming }: FolgenStreamingLinksProps) {
+export function FolgeStreamingLinks({ streaming }: FolgeStreamingLinksProps) {
   return Object.entries(streaming)
     .filter(([key]) => Object.hasOwn(STREAMING_SERVICES, key))
     .map(([key, { link }]) => {

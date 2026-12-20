@@ -3,10 +3,10 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { FolgenStreamingLinks } from "./folge-streaming-links";
+import { FolgeStreamingLinks } from "./folge-streaming-links";
 
 const externalLinkLabel = (service: string) =>
-  `Öffnet ${service} in einem neuen Tab (externer Link)`;
+  `Öffnet ${service} in einem neuen Tab`;
 
 afterEach(cleanup);
 
@@ -14,7 +14,7 @@ describe("FolgenStreamingLinks", () => {
   it("renders available service icons as accessible external links", () => {
     render(
       <div>
-        <FolgenStreamingLinks
+        <FolgeStreamingLinks
           streaming={{
             amazonMusic: {
               id: "amazon-id",
