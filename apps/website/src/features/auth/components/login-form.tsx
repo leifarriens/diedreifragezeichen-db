@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { type SyntheticEvent } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input/input";
+import { Input } from "@/components/ui/input";
 import { OTP_LENGTH } from "@/server/email/email-otp";
 
 import { useLoginFlow } from "../hooks/use-auth";

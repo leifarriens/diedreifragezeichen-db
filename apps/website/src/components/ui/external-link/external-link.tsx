@@ -5,7 +5,7 @@ export function ExternalLink({
   href,
   title,
 }: {
-  ariaLabel: string;
+  ariaLabel?: string;
   children: React.ReactNode;
   className?: string;
   href: string;
@@ -13,7 +13,7 @@ export function ExternalLink({
 }) {
   return (
     <a
-      aria-label={`${ariaLabel} (externer Link)`}
+      aria-label={ariaLabel}
       className={className}
       href={href}
       rel="noopener noreferrer"
@@ -21,6 +21,7 @@ export function ExternalLink({
       title={title}
     >
       {children}
+      <span className="sr-only">(externer Link)</span>
     </a>
   );
 }

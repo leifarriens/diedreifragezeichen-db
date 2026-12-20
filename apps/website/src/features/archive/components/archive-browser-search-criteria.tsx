@@ -4,9 +4,9 @@ import type { SearchSort, SearchState } from "@ddfdb/client";
 import { l } from "@ddfdb/core/labels";
 import { capitalize } from "@ddfdb/core/utils";
 
-import { Combobox, type ComboboxItem } from "@/components/ui/combobox/combobox";
-import { Select } from "@/components/ui/select/select";
-import { ToggleGroup } from "@/components/ui/toggle-group/toggle-group";
+import { Combobox, type ComboboxItem } from "@/components/ui/combobox";
+import { Select } from "@/components/ui/select";
+import { ToggleGroup } from "@/components/ui/toggle-group";
 
 import styles from "./archive-browser.module.css";
 import { YearRangeInput } from "./year-range-input";

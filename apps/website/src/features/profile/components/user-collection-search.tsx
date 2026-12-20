@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Input } from "@/components/ui/input/input";
+import { Input } from "@/components/ui/input";
 
 interface UserCollectionSearchProps {
   onSearchTermChange: (value: string) => void;

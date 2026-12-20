@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { useToast } from "@/components/ui/toast/toast";
+import { useToast } from "@/components/ui/toast";
 
 import { useUpdateRating, useUserFolgenRating } from "../hooks/use-ratings";
 import { FolgenRatingInput } from "./folgen-rating-input";

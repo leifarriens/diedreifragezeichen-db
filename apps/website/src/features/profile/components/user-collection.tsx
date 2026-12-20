@@ -5,7 +5,7 @@ import type { SearchableFolgeListItem } from "@ddfdb/client";
 import { type UserDataSortOption } from "@ddfdb/core";
 import { useState } from "react";
 
-import { ToggleGroup } from "@/components/ui/toggle-group/toggle-group";
+import { ToggleGroup } from "@/components/ui/toggle-group";
 import { FolgenGrid } from "@/features/folgen/components/folgen-grid";
 
 import { useCollectionFolgen } from "../hooks/use-user-collection-folgen";

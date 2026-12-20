@@ -4,7 +4,7 @@ import type { SearchOptions } from "@ddfdb/archiv/contracts";
 
 import { type SearchableFolgeListItem, useSearch } from "@ddfdb/client";
 
-import { Wrapper } from "@/components/ui/wrapper";
+import { Wrapper } from "@/components/ui/layout";
 import { FolgenGrid } from "@/features/folgen/components/folgen-grid";
 import { useHydrateFolgenWithUserData } from "@/features/folgen/use-hydrate-folgen-with-user-data";
 

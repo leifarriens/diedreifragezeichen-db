@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { cn, tv } from "tailwind-variants";
 
-import { Kbd } from "@/components/ui/kbd/kbd";
+import { Kbd } from "@/components/ui/kbd";
 
 export const searchInputVariant = tv({
   base: "h-full w-full rounded-xl border border-neutral-400 bg-transparent py-2 pr-22 pl-10 text-base placeholder-gray-400 transition-colors group-hover:border-neutral-100 hover:border-neutral-100 focus:pr-4 any-pointer-coarse:pr-4",
@@ -22,7 +22,10 @@ export function SearchField({
   platform,
 }: SearchFieldProps) {
   return (
-    <div className={cn("group relative block", className)} onClick={onClick}>
+    <div
+      className={cn("group relative block h-10", className)}
+      onClick={onClick}
+    >
       <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-neutral-500 transition-colors">
         <svg
           aria-hidden="true"

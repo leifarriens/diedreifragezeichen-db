@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { l } from "@ddfdb/core/labels";
 
-import { Wrapper } from "@/components/ui/wrapper";
+import { Wrapper } from "@/components/ui/layout";
 import { UserListenedCollection } from "@/features/listened/user-listened-collection";
 
 export const metadata: Metadata = {

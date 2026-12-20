@@ -5,7 +5,7 @@ import { formatRelativeTime } from "@ddfdb/core/utils";
 import { Suspense } from "react";
 
 import { Card } from "@/components/ui/card";
-import { Wrapper } from "@/components/ui/wrapper";
+import { Wrapper } from "@/components/ui/layout";
 import { DeleteAccountButton } from "@/features/auth/components/delete-account-button";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import { getMe } from "@/server/queries/user";

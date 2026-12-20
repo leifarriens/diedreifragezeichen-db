@@ -1,6 +1,8 @@
 import Link from "next/link";
 
-import { Wrapper } from "@/components/ui/wrapper";
+import { REPOSITORY_URL } from "@/app/constants";
+import { ExternalLink } from "@/components/ui/external-link";
+import { Wrapper } from "@/components/ui/layout";
 
 export function Footer() {
   return (
@@ -31,33 +33,26 @@ export function Footer() {
             Quellen & Rechte
           </Link>
 
-          <a
+          <ExternalLink
             className="transition-colors duration-150 hover:text-neutral-200"
             href="https://leifarriens.dev/legal"
-            rel="noopener noreferrer"
-            target="_blank"
           >
             Impressum
-          </a>
+          </ExternalLink>
 
-          <a
+          <ExternalLink
             className="transition-colors duration-150 hover:text-neutral-200"
             href="https://github.com/leifarriens/diedreifragezeichen-db"
-            rel="noopener noreferrer"
-            target="_blank"
           >
             Mitwirken
-          </a>
+          </ExternalLink>
         </div>
 
         <div className="flex justify-center">
-          <a
+          <ExternalLink
             aria-label="GitHub-Repository"
             className="transition-colors duration-150 hover:text-neutral-200"
-            href="https://github.com/leifarriens/diedreifragezeichen-db"
-            rel="noopener noreferrer"
-            target="_blank"
-            title="GitHub Repository"
+            href={REPOSITORY_URL}
           >
             <svg
               aria-hidden="true"
@@ -70,7 +65,7 @@ export function Footer() {
                 fill="currentColor"
               ></path>
             </svg>
-          </a>
+          </ExternalLink>
         </div>
 
         <div className="text-center">
@@ -80,35 +75,30 @@ export function Footer() {
 
         <div className="text-center">
           Metadaten:{" "}
-          <a
+          <ExternalLink
             className="hover:text-neutral-200"
             href="https://dreimetadaten.de"
-            rel="noopener noreferrer"
-            target="_blank"
           >
             dreimetadaten.de
-          </a>{" "}
+          </ExternalLink>{" "}
           ·{" "}
-          <a
+          <ExternalLink
             className="hover:text-neutral-200"
             href="https://creativecommons.org/licenses/by/4.0/"
-            rel="noopener noreferrer"
-            target="_blank"
           >
             CC BY 4.0
-          </a>
+          </ExternalLink>
         </div>
 
         <div className="text-center">
           Developed with 🐦 by{" "}
-          <a
+          <ExternalLink
+            aria-label="Developer Website"
             className="hover:text-neutral-200"
             href="https://leifarriens.dev"
-            rel="noopener noreferrer"
-            target="_blank"
           >
             Leif Arriens
-          </a>
+          </ExternalLink>
         </div>
       </Wrapper>
     </footer>

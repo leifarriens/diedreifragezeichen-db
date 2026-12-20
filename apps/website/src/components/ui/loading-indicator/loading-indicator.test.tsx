@@ -3,12 +3,21 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { LoadingIndicator } from "./loading-indicator";
+import {
+  LoadingIndicator,
+  PageLoadingIndicator,
+} from ".";
 import styles from "./loading-indicator.module.css";
 
 afterEach(cleanup);
 
 describe("LoadingIndicator", () => {
+  it("renders a full-page loading state with a custom label", () => {
+    render(<PageLoadingIndicator ariaLabel="Loading episode" />);
+
+    expect(screen.getByRole("status", { name: "Loading episode" })).toBeTruthy();
+  });
+
   it.each(["???", "spinner"] as const)(
     "animates HTML wrappers instead of SVGs for %s",
     (type) => {

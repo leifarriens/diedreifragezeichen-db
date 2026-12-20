@@ -10,7 +10,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { FolgenCover } from "../../features/folgen/components/folgen-cover";
+import { FolgenCover } from "@/features/folgen/components/folgen-cover";
+
 import { OptimizedImage, type OptimizedImageProps } from "./optimized-image";
 
 afterEach(cleanup);
@@ -96,12 +97,16 @@ describe("FolgenCover image fallback", () => {
         folgenTitle="Falsche Schuld"
       />,
     );
-    const image = screen.getByAltText<HTMLImageElement>("Cover für Falsche Schuld");
+    const image = screen.getByAltText<HTMLImageElement>(
+      "Cover für Falsche Schuld",
+    );
     expect(image.style.opacity).toBe("1");
     expect(image.style.backgroundImage).toContain("data:image/svg+xml");
     image.decode = () => Promise.resolve();
     fireEvent.load(image);
-    await waitFor(() => { expect(image.style.backgroundImage).toBe(""); });
+    await waitFor(() => {
+      expect(image.style.backgroundImage).toBe("");
+    });
   });
 
   it("keeps the original image mounted when the optimized image fails", () => {

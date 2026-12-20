@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { Suspense } from "react";
 
-import { PageLoadingIndicator } from "@/components/ui/loading-indicator/loading-indicator";
+import { PageLoadingIndicator } from "@/components/ui/loading-indicator";
 import { serverSessionGuard } from "@/server/auth";
 
 export const metadata: Metadata = {

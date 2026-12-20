@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FolgenArtworkBackground } from "./folgen-artwork-background";
 
-vi.mock("@/components/ui/optimized-image", () => ({
+vi.mock("@/components/ui/image", () => ({
   OptimizedImage: (props: { loading?: string }) => (
     <div data-loading={props.loading ?? "omitted"} data-testid="background" />
   ),

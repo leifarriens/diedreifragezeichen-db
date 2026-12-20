@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { PageLoadingIndicator } from "@/components/ui/loading-indicator/loading-indicator";
-import { Wrapper } from "@/components/ui/wrapper";
+import { Wrapper } from "@/components/ui/layout";
+import { PageLoadingIndicator } from "@/components/ui/loading-indicator";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { getServerSession } from "@/server/auth";
 import { getLatestFolgeArtwork } from "@/server/queries/folgen";

@@ -1,5 +1,6 @@
-import type { StreamingService } from "@ddfdb/core";
+import type { Folge } from "@ddfdb/archiv/contracts";
 
+import { STREAMING_SERVICES, type StreamingService } from "@ddfdb/core";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { FolgenPlayButton } from "./folgen-play-button";
@@ -23,47 +24,40 @@ vi.mock("@/features/settings/hooks/use-user-settings-store", () => ({
     selector(settings),
 }));
 
-const streaming = {
-  amazonMusic: {
-    id: "amazon-id",
-    link: "https://music.amazon.de/albums/amazon-id",
-  },
-  appleMusic: {
-    id: "apple-id",
-    link: "https://music.apple.com/de/album/apple-id",
-  },
-  deezer: {
-    id: "deezer-id",
-    link: "https://www.deezer.com/de/album/deezer-id",
-  },
-  spotify: {
-    id: "spotify-id",
-    link: "https://open.spotify.com/album/spotify-id",
-  },
-  youtubeMusic: {
-    id: "youtube-id",
-    link: "https://music.youtube.com/browse/youtube-id",
-  },
-};
+const streaming = Object.fromEntries(
+  Object.keys(STREAMING_SERVICES).map((service) => [
+    service,
+    {
+      id: `${service}-id`,
+      link: `https://example.com/${service}`,
+    },
+  ]),
+) as Record<
+  StreamingService,
+  NonNullable<Folge["streaming"][StreamingService]>
+>;
+
+const streamingServices = Object.keys(
+  STREAMING_SERVICES,
+) as StreamingService[];
 
 beforeEach(() => {
   settings.hasHydrated = true;
   settings.streamingService = "spotify";
 });
 
-it.each<StreamingService>([
-  "amazonMusic",
-  "appleMusic",
-  "deezer",
-  "spotify",
-  "youtubeMusic",
-])("uses the selected %s streaming link", (service) => {
+it.each(streamingServices)("uses the selected %s streaming link", (service) => {
   settings.streamingService = service;
   const button = FolgenPlayButton({ streaming });
   expect(button).toMatchObject({
     props: {
       asChild: true,
-      children: { props: { label: "Play" } },
+      children: {
+        props: {
+          accessibilityLabel: `Auf ${STREAMING_SERVICES[service]} Abspielen`,
+          label: "Play",
+        },
+      },
       href: streaming[service].link,
     },
   });

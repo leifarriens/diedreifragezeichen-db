@@ -5,7 +5,7 @@ import { l } from "@ddfdb/core/labels";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { useToast } from "@/components/ui/toast/toast";
+import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
 import { useUpdateFolgenListenStatus, useUserListened } from "./use-listened";

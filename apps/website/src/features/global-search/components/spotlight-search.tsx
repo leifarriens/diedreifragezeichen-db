@@ -6,7 +6,7 @@ import { l } from "@ddfdb/core/labels";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
-import { LoadingIndicator } from "@/components/ui/loading-indicator/loading-indicator";
+import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { backdropVariants } from "@/components/ui/shared/backdrop";
 import { FolgenCover } from "@/features/folgen/components/folgen-cover";
 

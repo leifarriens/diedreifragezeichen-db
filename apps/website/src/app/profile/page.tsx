@@ -7,8 +7,8 @@ import { Suspense } from "react";
 import { GearIcon } from "@/components/icons";
 import { Avatar } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
-import { PageLoadingIndicator } from "@/components/ui/loading-indicator/loading-indicator";
-import { Wrapper } from "@/components/ui/wrapper";
+import { Wrapper } from "@/components/ui/layout";
+import { PageLoadingIndicator } from "@/components/ui/loading-indicator";
 import { ProfileCollections } from "@/features/profile/components/profile-collections";
 import { getMe } from "@/server/queries/user";
 

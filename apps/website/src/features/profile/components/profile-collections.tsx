@@ -2,7 +2,7 @@
 
 import { l } from "@ddfdb/core/labels";
 
-import { PageLoadingIndicator } from "@/components/ui/loading-indicator/loading-indicator";
+import { PageLoadingIndicator } from "@/components/ui/loading-indicator";
 import { useUserBookmarkedFolgen } from "@/features/bookmarks/user-user-bookmarked-folgen";
 import { useUserListenedFolgen } from "@/features/listened/use-user-listened-folgen";
 import { useUserRatedFolgen } from "@/features/ratings/hooks/use-user-rated-folgen";

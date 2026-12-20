@@ -1,6 +1,17 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("global search", () => {
+  test("keeps the header search at 40px on archive and Folge pages", async ({
+    page,
+  }) => {
+    for (const pathname of ["/", "/folge/1"]) {
+      await page.goto(pathname);
+      const search = page.getByLabel("Folgen Archiv durchsuchen");
+      await expect(search).toBeVisible();
+      expect((await search.boundingBox())?.height).toBe(40);
+    }
+  });
+
   test("open the global search and get results", async ({ page }) => {
     await page.goto("/folge/1");
     await page

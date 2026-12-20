@@ -28,11 +28,6 @@
   }
 }
 
-/* :root {
-  --background: #001727;
-  --foreground: #ffffff;
-} */
-
 body {
   background: var(--background);
   color: var(--foreground);

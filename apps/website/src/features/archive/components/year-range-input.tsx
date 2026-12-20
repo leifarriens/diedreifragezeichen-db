@@ -4,7 +4,7 @@ import { useDebouncedCallback } from "@ddfdb/client/utils";
 import { l } from "@ddfdb/core/labels";
 import { useEffect, useState } from "react";
 
-import { Slider } from "@/components/ui/slider/slider";
+import { Slider } from "@/components/ui/slider";
 
 import { FIRST_RELEASE_YEAR } from "../archive-filters";
 

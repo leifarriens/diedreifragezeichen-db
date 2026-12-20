@@ -1,7 +1,7 @@
 import {
   OptimizedImage,
   type OptimizedImageProps,
-} from "@/components/ui/optimized-image";
+} from "@/components/ui/image";
 
 interface FolgenBackgroundProps extends Omit<
   OptimizedImageProps,

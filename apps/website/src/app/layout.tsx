@@ -4,7 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Analytics } from "@vercel/analytics/next";
 
-import { ToastProvider } from "@/components/ui/toast/toast";
+import { ToastProvider } from "@/components/ui/toast";
 import { ArchiveSearchStateProvider } from "@/features/archive/context/archive-search-state-provider";
 import { Footer } from "@/shell/footer";
 import { HeaderNav } from "@/shell/header-nav";

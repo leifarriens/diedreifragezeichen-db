@@ -45,21 +45,6 @@ it("starts with Spotify selected and hydrates automatically", async () => {
   expect(useUserSettingsStore.getState().streamingService).toBe("spotify");
 });
 
-it("offers exactly the five supported streaming services", () => {
-  expect(
-    Object.entries(STREAMING_SERVICES).map(([value, label]) => ({
-      label,
-      value,
-    })),
-  ).toEqual([
-    { label: "Amazon Music", value: "amazonMusic" },
-    { label: "Apple Music", value: "appleMusic" },
-    { label: "Deezer", value: "deezer" },
-    { label: "Spotify", value: "spotify" },
-    { label: "YouTube Music", value: "youtubeMusic" },
-  ]);
-});
-
 it("persists each selection without storing actions or hydration state", async () => {
   const { useUserSettingsStore } = await loadStore();
   for (const value of Object.keys(

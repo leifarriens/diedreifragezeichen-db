@@ -8,6 +8,13 @@ import { Button } from "./button";
 afterEach(cleanup);
 
 describe("Button", () => {
+  it("replaces its content and disables the button while loading", () => {
+    render(<Button isLoading>Save</Button>);
+
+    expect(screen.getByRole("button").hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("status")).toBeTruthy();
+  });
+
   it("renders a native button by default", () => {
     render(<Button className="custom-class">Save</Button>);
 

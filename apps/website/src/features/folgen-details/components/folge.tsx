@@ -14,9 +14,9 @@ import { Suspense } from "react";
 import { cn } from "tailwind-variants";
 
 import { Card } from "@/components/ui/card";
-import { ExpandableCard } from "@/components/ui/card/expandable-card";
-import { ExternalLink } from "@/components/ui/external-link/external-link";
-import { Wrapper } from "@/components/ui/wrapper";
+import { ExpandableCard } from "@/components/ui/card";
+import { ExternalLink } from "@/components/ui/external-link";
+import { Wrapper } from "@/components/ui/layout";
 import { FolgenBookmarkButtonForFolge } from "@/features/bookmarks/folgen-bookmark-button";
 import { FolgenCollections } from "@/features/folgen-collections/folgen-collections";
 import { FolgenCover } from "@/features/folgen/components/folgen-cover";
@@ -154,7 +154,7 @@ export async function Folge({ folge }: { folge: Folge }) {
 
               <div className="items-center justify-between md:flex">
                 <div className="mt-6 flex items-center justify-center gap-4">
-                  <FolgenStreamingLinks streaming={streaming} />
+                  <FolgeStreamingLinks streaming={streaming} />
 
                   {weblink && (
                     <ExternalLink

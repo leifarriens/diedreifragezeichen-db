@@ -1,4 +1,4 @@
-import { PageLoadingIndicator } from "@/components/ui/loading-indicator/loading-indicator";
+import { PageLoadingIndicator } from "@/components/ui/loading-indicator";
 
 export default function HomePageLoading() {
   return <PageLoadingIndicator />;

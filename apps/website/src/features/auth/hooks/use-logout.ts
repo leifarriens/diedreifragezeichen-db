@@ -1,6 +1,6 @@
 import { useRouter } from "next/navigation";
 
-import { useToast } from "@/components/ui/toast/toast";
+import { useToast } from "@/components/ui/toast";
 
 import { useSignOut } from "./use-auth";
 
