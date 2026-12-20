@@ -1,6 +1,9 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import { enrichFolgenWithUserData, type FolgeUserData } from "./index";
+import {
+  enrichFolgenWithUserData,
+  type FolgeUserData,
+} from "./folge-user-data";
 
 interface TestFolge {
   id: number;
@@ -44,25 +47,15 @@ describe("enrichFolgenWithUserData", () => {
     ]);
   });
 
-  it("uses empty user data by default", () => {
-    expect(enrichFolgenWithUserData(folgen)).toEqual(
-      folgen.map((folge) => ({
-        ...folge,
-        bookmarkedAt: null,
-        hasListened: false,
-        isBookmarked: false,
-        listenedAt: null,
-        userRating: null,
-        userRatingUpdatedAt: null,
-      })),
-    );
-  });
-
   it("returns a new array and preserves the input episodes", () => {
     const input = Object.freeze([
       Object.freeze({ extra: "preserved", id: 1, title: "Eine Folge" }),
     ]);
-    const result = enrichFolgenWithUserData(input);
+    const result = enrichFolgenWithUserData(input, {
+      bookmarks: [],
+      listened: [],
+      ratings: [],
+    });
 
     expect(result).not.toBe(input);
     expect(result[0]).not.toBe(input[0]);
@@ -77,7 +70,13 @@ describe("enrichFolgenWithUserData", () => {
     >();
   });
 
-  it("returns an empty array for empty input", () => {
-    expect(enrichFolgenWithUserData([])).toEqual([]);
+  it("handles empty input", () => {
+    expect(
+      enrichFolgenWithUserData([], {
+        bookmarks: [],
+        listened: [],
+        ratings: [],
+      }),
+    ).toEqual([]);
   });
 });

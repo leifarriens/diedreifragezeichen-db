@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import type {
   AuthenticatedUser,
-  BookmarkRepository,
   FolgenCatalog,
-  ListenedRepository,
-  RatingRepository,
+  UserBookmarkRepository,
+  UserListenedRepository,
+  UserRatingRepository,
 } from "./index";
 
 import { appRouter } from "./index";
@@ -21,9 +21,9 @@ const updatedAt = "2026-10-06T00:19:12.403Z";
 
 function createCaller(
   user: AuthenticatedUser | null = null,
-  ratings: RatingRepository = makeRatingRepository(),
-  bookmarks: BookmarkRepository = makeBookmarkRepository(),
-  listened: ListenedRepository = makeListenedRepository(),
+  ratings: UserRatingRepository = makeRatingRepository(),
+  bookmarks: UserBookmarkRepository = makeBookmarkRepository(),
+  listened: UserListenedRepository = makeListenedRepository(),
   folgenCatalog: FolgenCatalog = { exists: vi.fn().mockResolvedValue(true) },
 ) {
   return appRouter.createCaller({
@@ -41,7 +41,7 @@ function makeBookmarkRepository() {
     createBookmark: vi.fn(),
     deleteBookmark: vi.fn(() => Promise.resolve()),
     findBookmarksByUserId: vi.fn(() => Promise.resolve([])),
-  } satisfies BookmarkRepository;
+  } satisfies UserBookmarkRepository;
 }
 
 function makeListenedRepository() {
@@ -49,13 +49,12 @@ function makeListenedRepository() {
     findListenedFolgenByUserId: vi.fn(() => Promise.resolve([])),
     markFolgeAsListened: vi.fn(),
     markFolgeAsNotListened: vi.fn(() => Promise.resolve()),
-  } satisfies ListenedRepository;
+  } satisfies UserListenedRepository;
 }
 
 function makeRatingRepository() {
   return {
     deleteUserRating: vi.fn(() => Promise.resolve()),
-    findAllFolgenCommunityRatings: vi.fn(() => Promise.resolve([])),
     findUserRatingsByUserId: vi.fn(() => Promise.resolve([])),
     upsertUserRating: vi.fn(
       ({
@@ -67,7 +66,7 @@ function makeRatingRepository() {
         userId: string;
       }) => Promise.resolve({ folgeId, score, updatedAt }),
     ),
-  } satisfies RatingRepository;
+  } satisfies UserRatingRepository;
 }
 
 describe("user API router", () => {

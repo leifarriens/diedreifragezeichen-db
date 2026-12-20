@@ -1,5 +1,5 @@
 import "server-only";
-import type { ListenedRepository } from "@ddfdb/user-api";
+import type { UserListenedRepository } from "@ddfdb/user-api";
 
 import { db, schema } from "@ddfdb/db";
 import { and, desc, eq } from "drizzle-orm";
@@ -11,7 +11,7 @@ const listenedResponseSelection = {
   folgeId: schema.listened.folgeId,
 };
 
-export const listenedRepository: ListenedRepository = {
+export const userListenedRepository: UserListenedRepository = {
   /**
    * Finds all listened episodes by a specific user, ordered by the most recent creation date.
    */

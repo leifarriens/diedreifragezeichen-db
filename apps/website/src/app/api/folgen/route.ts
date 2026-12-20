@@ -1,13 +1,13 @@
 import {
   allFolgenQuerySchema,
   buildLegacyFolge,
-  getAllFolgen,
+  getAllLegacyFolgen,
   PUBLIC_API_CACHE_CONFIG,
 } from "@ddfdb/legacy-api";
 import { unstable_cache } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
 
-import { getAllFolgenWithCommunityRatings } from "@/server/queries/folgen";
+import { getAllFolgen } from "@/server/queries/folgen";
 
 export async function GET(request: NextRequest) {
   const searchParams = Object.fromEntries(request.nextUrl.searchParams);
@@ -32,8 +32,8 @@ export async function GET(request: NextRequest) {
   const getCachedFolgen = unstable_cache(
     async () => {
       const [legacyFolgen, folgen] = await Promise.all([
-        getAllFolgen(offset, limit, sort, query),
-        getAllFolgenWithCommunityRatings(),
+        getAllLegacyFolgen(offset, limit, sort, query),
+        getAllFolgen(),
       ]);
 
       const folgenIds = new Map(

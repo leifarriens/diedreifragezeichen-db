@@ -6,9 +6,9 @@ import { cache } from "react";
 
 import { getServerSession } from "@/server/auth";
 import { folgeExists } from "@/server/queries/folgen";
-import { bookmarkRepository } from "@/server/repositories/bookmark/bookmark.repository";
-import { listenedRepository } from "@/server/repositories/listened/listened.repository";
-import { ratingRepository } from "@/server/repositories/rating/rating.repository";
+import { userBookmarkRepository } from "@/server/repositories/bookmark/bookmark.repository";
+import { userListenedRepository } from "@/server/repositories/listened/listened.repository";
+import { userRatingRepository } from "@/server/repositories/rating/rating.repository";
 
 import { makeQueryClient } from "./query-client";
 
@@ -19,13 +19,13 @@ const getTRPCContext = cache(async () => {
   const session = await getServerSession();
 
   return createTRPCContext({
-    bookmarks: bookmarkRepository,
+    bookmarks: userBookmarkRepository,
     folgenCatalog: {
       exists: folgeExists,
     },
     headers: requestHeaders,
-    listened: listenedRepository,
-    ratings: ratingRepository,
+    listened: userListenedRepository,
+    ratings: userRatingRepository,
     user: session?.user ?? null,
   });
 });

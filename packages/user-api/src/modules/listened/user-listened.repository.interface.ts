@@ -3,7 +3,7 @@ export interface ListenedFolge {
   folgeId: number;
 }
 
-export interface ListenedRepository {
+export interface UserListenedRepository {
   findListenedFolgenByUserId(input: {
     userId: string;
   }): Promise<ListenedFolge[]>;

@@ -3,7 +3,7 @@ export interface Bookmark {
   folgeId: number;
 }
 
-export interface BookmarkRepository {
+export interface UserBookmarkRepository {
   createBookmark(input: { folgeId: number; userId: string }): Promise<Bookmark>;
   deleteBookmark(input: { folgeId: number; userId: string }): Promise<void>;
   findBookmarksByUserId(input: { userId: string }): Promise<Bookmark[]>;

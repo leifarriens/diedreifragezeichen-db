@@ -1,5 +1,5 @@
 import "server-only";
-import type { BookmarkRepository } from "@ddfdb/user-api";
+import type { UserBookmarkRepository } from "@ddfdb/user-api";
 
 import { db, schema } from "@ddfdb/db";
 import { and, desc, eq } from "drizzle-orm";
@@ -11,7 +11,7 @@ const bookmarkResponseSelection = {
   folgeId: schema.bookmark.folgeId,
 };
 
-export const bookmarkRepository: BookmarkRepository = {
+export const userBookmarkRepository: UserBookmarkRepository = {
   async createBookmark({ folgeId, userId }) {
     const [bookmark] = await db
       .insert(schema.bookmark)

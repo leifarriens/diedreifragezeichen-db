@@ -1,10 +1,6 @@
-import { describe, expect, expectTypeOf, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import {
-  enrichFolgenWithCommunityRatings,
-  enrichFolgeWithCommunityRating,
-  type FolgeWithCommunityRating,
-} from "./index";
+import { enrichFolgenWithCommunityRatings } from "./folge-community-rating";
 
 interface TestFolge {
   id: number;
@@ -40,7 +36,6 @@ describe("enrichFolgenWithCommunityRatings", () => {
       },
       { ...folgen[1], communityRating: null },
     ]);
-    expectTypeOf(result).toEqualTypeOf<FolgeWithCommunityRating<TestFolge>[]>();
   });
 
   it("uses null when ratings are omitted", () => {
@@ -77,37 +72,5 @@ describe("enrichFolgenWithCommunityRatings", () => {
         },
       ]),
     ).toEqual([]);
-  });
-});
-
-describe("enrichFolgeWithCommunityRating", () => {
-  it("enriches a single Folge with its rating summary", () => {
-    const folge: TestFolge = { id: 1, title: "Eine Folge" };
-    const communityRating = {
-      folgeId: 1,
-      numberOfRatings: 2,
-      popularity: 8,
-      score: 4,
-      updatedAt: "2025-01-01T12:00:00.000Z",
-    };
-
-    expect(enrichFolgeWithCommunityRating(folge, communityRating)).toEqual({
-      ...folge,
-      communityRating: {
-        numberOfRatings: 2,
-        popularity: 8,
-        score: 4,
-        updatedAt: "2025-01-01T12:00:00.000Z",
-      },
-    });
-  });
-
-  it("sets the rating to null when no rating is available", () => {
-    const folge: TestFolge = { id: 1, title: "Eine Folge" };
-
-    expect(enrichFolgeWithCommunityRating(folge, null)).toEqual({
-      ...folge,
-      communityRating: null,
-    });
   });
 });

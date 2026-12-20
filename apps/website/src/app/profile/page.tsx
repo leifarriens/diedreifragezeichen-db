@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import { PageLoadingIndicator } from "@/components/ui/loading-indicator/loading-indicator";
 import { Wrapper } from "@/components/ui/wrapper";
 import { ProfileCollections } from "@/features/profile/components/profile-collections";
-import { getMe } from "@/server/queries/user-data";
+import { getMe } from "@/server/queries/user";
 
 const TITLE = "Profil";
 

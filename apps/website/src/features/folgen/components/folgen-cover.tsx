@@ -10,9 +10,10 @@ import {
 
 export interface FolgenCoverProps extends Omit<
   OptimizedImageProps,
-  "alt" | "size" | "src"
+  "alt" | "blurDataURL" | "placeholder" | "size" | "src"
 > {
   alt?: string | undefined;
+  coverPlaceholder?: null | string;
   coverUrl: null | string;
   folgenTitle: string;
   isInView?: boolean;
@@ -22,6 +23,7 @@ export interface FolgenCoverProps extends Omit<
 export function FolgenCover({
   alt,
   className,
+  coverPlaceholder,
   coverUrl,
   folgenTitle,
   isInView = true,
@@ -29,7 +31,6 @@ export function FolgenCover({
   style,
   ...rest
 }: FolgenCoverProps) {
-  const [isLoaded, setIsLoaded] = useState(false);
   const [isError, setIsError] = useState(false);
 
   if (!coverUrl || isError) {
@@ -59,14 +60,14 @@ export function FolgenCover({
       onError={() => {
         setIsError(true);
       }}
-      onLoad={() => {
-        setIsLoaded(true);
-      }}
+      {...(coverPlaceholder && {
+        blurDataURL: coverPlaceholder,
+        placeholder: "blur" as const,
+      })}
       size={640}
       src={coverUrl}
       style={{
-        opacity: !isLoaded || !isInView ? 0 : 1,
-        visibility: !isLoaded ? "hidden" : "visible",
+        opacity: isInView ? 1 : 0,
         ...style,
       }}
       {...rest}

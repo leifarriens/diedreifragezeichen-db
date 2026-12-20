@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 
-import { getAllFolgenWithCommunityRatings } from "@/server/queries/folgen";
+import { getAllFolgen } from "@/server/queries/folgen";
 
 import { SITE_URL } from "./constants";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const folgen = await getAllFolgenWithCommunityRatings();
+  const folgen = await getAllFolgen();
 
   const folgenPages: MetadataRoute.Sitemap = folgen.map((folge) => ({
     changeFrequency: "monthly",

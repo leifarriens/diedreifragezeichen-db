@@ -1,5 +1,4 @@
-import type { Folge } from "@ddfdb/archiv/contracts";
-import type { CommunityRatingSummary, FolgeUserData } from "@ddfdb/core";
+import type { CommunityRatingSummary, Folge, FolgeUserData } from "@ddfdb/core";
 import type { SearchableFolge } from "@ddfdb/core/search";
 
 /** Public episode data used to display a list item. */
@@ -15,6 +14,7 @@ export type FolgeListItem = Pick<
   | "type"
 > & {
   communityRating: null | Pick<CommunityRatingSummary, "score">;
+  coverPlaceholder?: Folge["coverPlaceholder"];
 };
 
 export type FolgeListItemWithUserData = FolgeListItem & FolgeUserData;

@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Wrapper } from "@/components/ui/wrapper";
 import { DeleteAccountButton } from "@/features/auth/components/delete-account-button";
 import { LogoutButton } from "@/features/auth/components/logout-button";
-import { getMe } from "@/server/queries/user-data";
+import { getMe } from "@/server/queries/user";
 
 export const metadata: Metadata = {
   title: l.MISC.ACCOUNT,

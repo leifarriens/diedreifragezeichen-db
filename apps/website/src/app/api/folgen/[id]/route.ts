@@ -7,7 +7,7 @@ import {
 import { unstable_cache } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
 
-import { getAllFolgenWithCommunityRatings } from "@/server/queries/folgen";
+import { getAllFolgen } from "@/server/queries/folgen";
 
 export async function GET(
   _: NextRequest,
@@ -34,7 +34,7 @@ export async function GET(
         return null;
       }
 
-      const folgen = await getAllFolgenWithCommunityRatings();
+      const folgen = await getAllFolgen();
 
       const folgeWithCommunityRatings = folgen.find((folge) => {
         if (!folge.streaming.spotify) return false;

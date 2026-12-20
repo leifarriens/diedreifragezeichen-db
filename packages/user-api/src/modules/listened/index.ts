@@ -1,1 +1,1 @@
-export * from "./listened.repository.interface";
+export * from "./user-listened.repository.interface";

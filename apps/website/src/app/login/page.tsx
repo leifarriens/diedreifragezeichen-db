@@ -7,6 +7,7 @@ import { PageLoadingIndicator } from "@/components/ui/loading-indicator/loading-
 import { Wrapper } from "@/components/ui/wrapper";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { getServerSession } from "@/server/auth";
+import { getLatestFolgeArtwork } from "@/server/queries/folgen";
 import { PageBackground } from "@/shell/page-background";
 
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   title: "Anmelden",
 };
 
-export default function LoginPage() {
+export default async function LoginPage() {
   return (
     <>
       <Suspense fallback={<PageLoadingIndicator />}>
@@ -32,7 +33,7 @@ export default function LoginPage() {
 
       <PageBackground
         animate={false}
-        imageUrl="https://dreimetadaten.de/data/Serie/078/artwork.webp"
+        imageUrl={await getLatestFolgeArtwork()}
       />
     </>
   );

@@ -1,7 +1,17 @@
-export interface EnrichFolgenWithUserDataInput {
-  bookmarks?: readonly FolgeBookmarkData[] | undefined;
-  listened?: readonly FolgeListenedData[] | undefined;
-  ratings?: readonly FolgeRatingData[] | undefined;
+export interface FolgeBookmark {
+  createdAt: string;
+  folgeId: number;
+}
+
+export interface FolgeListened {
+  createdAt: string;
+  folgeId: number;
+}
+
+export interface FolgeRating {
+  folgeId: number;
+  score: number;
+  updatedAt: string;
 }
 
 export interface FolgeUserData {
@@ -13,21 +23,7 @@ export interface FolgeUserData {
   userRatingUpdatedAt: null | string;
 }
 
-interface FolgeBookmarkData {
-  createdAt: string;
-  folgeId: number;
-}
-
-interface FolgeListenedData {
-  createdAt: string;
-  folgeId: number;
-}
-
-interface FolgeRatingData {
-  folgeId: number;
-  score: number;
-  updatedAt: string;
-}
+export type WithUserData<T> = FolgeUserData & T;
 
 /**
  * Adds a user's bookmark, listening, and rating data to each Folge.
@@ -41,8 +37,12 @@ export function enrichFolgenWithUserData<T extends { id: number }>(
     bookmarks = [],
     listened = [],
     ratings = [],
-  }: EnrichFolgenWithUserDataInput = {},
-): (FolgeUserData & T)[] {
+  }: {
+    bookmarks: FolgeBookmark[] | undefined;
+    listened: FolgeListened[] | undefined;
+    ratings: FolgeRating[] | undefined;
+  },
+): WithUserData<T>[] {
   if (folgen.length === 0) {
     return [];
   }

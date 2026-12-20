@@ -1,14 +1,10 @@
 import "server-only";
-import type { RatingRepository } from "@ddfdb/user-api";
+import type { UserRatingRepository } from "@ddfdb/user-api";
 
 import { db, schema } from "@ddfdb/db";
-import { and, avg, count, desc, eq, max, sum } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
-import {
-  toCommunityRatingResponse,
-  toUserRatingInsert,
-  toUserRatingResponse,
-} from "./rating.mapper";
+import { toUserRatingInsert, toUserRatingResponse } from "./rating.mapper";
 
 const ratingResponseSelection = {
   folgeId: schema.rating.folgeId,
@@ -16,11 +12,7 @@ const ratingResponseSelection = {
   updatedAt: schema.rating.updatedAt,
 };
 
-const numberOfRatings = count();
-const popularity = sum(schema.rating.score).mapWith(Number);
-const score = avg(schema.rating.score).mapWith(Number);
-
-export const ratingRepository: RatingRepository = {
+export const userRatingRepository: UserRatingRepository = {
   async deleteUserRating({ folgeId, userId }) {
     await db
       .delete(schema.rating)
@@ -30,21 +22,6 @@ export const ratingRepository: RatingRepository = {
           eq(schema.rating.folgeId, folgeId),
         ),
       );
-  },
-
-  async findAllFolgenCommunityRatings() {
-    const ratings = await db
-      .select({
-        folgeId: schema.rating.folgeId,
-        numberOfRatings,
-        popularity,
-        score,
-        updatedAt: max(schema.rating.updatedAt),
-      })
-      .from(schema.rating)
-      .groupBy(schema.rating.folgeId);
-
-    return ratings.map(toCommunityRatingResponse);
   },
 
   /**

@@ -88,7 +88,23 @@ describe("OptimizedImage", () => {
 });
 
 describe("FolgenCover image fallback", () => {
-  it("keeps the original image mounted and reveals it after loading", async () => {
+  it("shows a blur placeholder before the cover loads", async () => {
+    render(
+      <FolgenCover
+        coverPlaceholder="data:image/png;base64,abc"
+        coverUrl={src}
+        folgenTitle="Falsche Schuld"
+      />,
+    );
+    const image = screen.getByAltText<HTMLImageElement>("Cover für Falsche Schuld");
+    expect(image.style.opacity).toBe("1");
+    expect(image.style.backgroundImage).toContain("data:image/svg+xml");
+    image.decode = () => Promise.resolve();
+    fireEvent.load(image);
+    await waitFor(() => { expect(image.style.backgroundImage).toBe(""); });
+  });
+
+  it("keeps the original image mounted when the optimized image fails", () => {
     render(<FolgenCover coverUrl={src} folgenTitle="Falsche Schuld" />);
     const image = screen.getByAltText<HTMLImageElement>(
       "Cover für Falsche Schuld",
@@ -100,10 +116,6 @@ describe("FolgenCover image fallback", () => {
     expect(image.getAttribute("src")).toBe(src);
     expect(screen.queryByText("Falsche Schuld")).toBeNull();
 
-    expect(image.style.visibility).toBe("hidden");
-    image.decode = () => Promise.resolve();
-    fireEvent.load(image);
-    await waitFor(() => { expect(image.style.visibility).toBe("visible"); });
     expect(image.style.opacity).toBe("1");
   });
 

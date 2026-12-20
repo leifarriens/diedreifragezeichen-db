@@ -1,1 +1,1 @@
-export * from "./rating.repository.interface";
+export * from "./user-rating.repository.interface";

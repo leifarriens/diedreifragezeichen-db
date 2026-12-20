@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
@@ -56,8 +57,7 @@ export function HeaderNav() {
             }
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             alt="DDFDB"
             className="h-10 object-contain transition-transform ease-out hover:scale-110"
             height={48}

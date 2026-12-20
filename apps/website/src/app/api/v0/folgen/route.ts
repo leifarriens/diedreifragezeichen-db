@@ -18,7 +18,7 @@ import type {
   PaginatedResponseV0,
 } from "@/features/api/contracts";
 
-import { getAllFolgenWithCommunityRatings } from "@/server/queries/folgen";
+import { getAllFolgen } from "@/server/queries/folgen";
 
 const searchParamsSchema = z
   .strictObject({
@@ -125,7 +125,7 @@ export async function GET(
     );
   }
 
-  const folgen = await getAllFolgenWithCommunityRatings();
+  const folgen = await getAllFolgen();
   const engine = await createSearchEngine(folgen);
 
   const { fields, page, ...options } = searchParamsResult.data;

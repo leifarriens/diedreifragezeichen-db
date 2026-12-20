@@ -1,1 +1,1 @@
-export * from "./bookmark.repository.interface";
+export * from "./user-bookmark.repository.interface";

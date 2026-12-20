@@ -7,9 +7,9 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import type { FolgenCatalog } from "./folgen-catalog.interface";
-import type { BookmarkRepository } from "./modules/bookmark/bookmark.repository.interface";
-import type { ListenedRepository } from "./modules/listened/listened.repository.interface";
-import type { RatingRepository } from "./modules/rating/rating.repository.interface";
+import type { UserBookmarkRepository } from "./modules/bookmark/user-bookmark.repository.interface";
+import type { UserListenedRepository } from "./modules/listened/user-listened.repository.interface";
+import type { UserRatingRepository } from "./modules/rating/user-rating.repository.interface";
 
 export interface AuthenticatedUser {
   createdAt: Date;
@@ -20,11 +20,11 @@ export interface AuthenticatedUser {
 }
 
 export const createTRPCContext = (opts: {
-  bookmarks: BookmarkRepository;
+  bookmarks: UserBookmarkRepository;
   folgenCatalog: FolgenCatalog;
   headers: Headers;
-  listened: ListenedRepository;
-  ratings: RatingRepository;
+  listened: UserListenedRepository;
+  ratings: UserRatingRepository;
   user: AuthenticatedUser | null;
 }) => ({
   bookmarks: opts.bookmarks,
@@ -126,12 +126,6 @@ export const appRouter = createTRPCRouter({
           userId: ctx.user.id,
         }),
       ),
-    /**
-     * @deprecated
-     */
-    getAllCommunityRatings: baseProcedure.query(({ ctx }) =>
-      ctx.ratings.findAllFolgenCommunityRatings(),
-    ),
     getMyRatings: protectedProcedure.query(({ ctx }) =>
       ctx.ratings.findUserRatingsByUserId({ userId: ctx.user.id }),
     ),

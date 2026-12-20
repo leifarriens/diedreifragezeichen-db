@@ -1,4 +1,4 @@
-import type { FolgeWithCommunityRating } from "@ddfdb/core";
+import type { Folge } from "@ddfdb/core";
 
 import { Separator } from "@base-ui/react";
 import { l } from "@ddfdb/core/labels";
@@ -24,14 +24,13 @@ import { FolgenStreamingLinks } from "@/features/folgen/folgen-streaming-links/f
 import { FolgenListenedButtonForFolge } from "@/features/listened/folgen-listened-button";
 import { FolgenRatingDisplay } from "@/features/ratings/components/folgen-rating-display";
 import { FolgenUserRating } from "@/features/ratings/components/folgen-user-rating";
-import { getCoverAltText } from "@/server/queries/cover-alt-text";
 import { PageBackground } from "@/shell/page-background";
 
 import { FolgenTypeBadge } from "./folgen-type-badge";
 
 // "use cache" requires an async function
 // eslint-disable-next-line @typescript-eslint/require-await
-export async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
+export async function Folge({ folge }: { folge: Folge }) {
   "use cache";
 
   cacheLife({
@@ -45,6 +44,7 @@ export async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
     authors,
     communityRating,
     cover,
+    coverAlt,
     description,
     releaseDate,
     scriptAuthors,
@@ -57,7 +57,7 @@ export async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
 
   const isReleased = isDateInThePast(releaseDate);
   const hasAuthors = authors.length > 0 || scriptAuthors.length > 0;
-  const background = artwork ?? cover;
+  const backgroundImageUrl = artwork ?? cover;
 
   return (
     <>
@@ -65,7 +65,7 @@ export async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
         <Wrapper className="max-w-7xl">
           <div className="grid justify-center md:mt-8 md:grid-cols-2 md:gap-x-12 md:px-8 lg:gap-x-16">
             <FolgenCover
-              alt={getCoverAltText(folge.id)}
+              alt={coverAlt ?? undefined} // TODO: get from props
               className="max-w-md shadow-2xl md:max-w-full"
               coverUrl={cover}
               folgenTitle={title}
@@ -308,7 +308,9 @@ export async function Folge({ folge }: { folge: FolgeWithCommunityRating }) {
         </Wrapper>
       </main>
 
-      {background && <PageBackground animate imageUrl={background} />}
+      {backgroundImageUrl && (
+        <PageBackground animate imageUrl={backgroundImageUrl} />
+      )}
     </>
   );
 }

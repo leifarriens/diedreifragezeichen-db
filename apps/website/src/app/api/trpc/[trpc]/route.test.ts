@@ -13,13 +13,13 @@ vi.mock("@trpc/server/adapters/fetch", () => ({ fetchRequestHandler }));
 vi.mock("@/server/auth", () => ({ auth: { api: { getSession } } }));
 vi.mock("@/server/queries/folgen", () => ({ folgeExists: vi.fn() }));
 vi.mock("@/server/repositories/bookmark/bookmark.repository", () => ({
-  bookmarkRepository: {},
+  userBookmarkRepository: {},
 }));
 vi.mock("@/server/repositories/listened/listened.repository", () => ({
-  listenedRepository: {},
+  userListenedRepository: {},
 }));
 vi.mock("@/server/repositories/rating/rating.repository", () => ({
-  ratingRepository: {},
+  userRatingRepository: {},
 }));
 
 import { GET } from "./route";

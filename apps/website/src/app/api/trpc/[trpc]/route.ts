@@ -3,9 +3,9 @@ import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 
 import { auth } from "@/server/auth";
 import { folgeExists } from "@/server/queries/folgen";
-import { bookmarkRepository } from "@/server/repositories/bookmark/bookmark.repository";
-import { listenedRepository } from "@/server/repositories/listened/listened.repository";
-import { ratingRepository } from "@/server/repositories/rating/rating.repository";
+import { userBookmarkRepository } from "@/server/repositories/bookmark/bookmark.repository";
+import { userListenedRepository } from "@/server/repositories/listened/listened.repository";
+import { userRatingRepository } from "@/server/repositories/rating/rating.repository";
 
 const allowedOrigins = new Set(
   (process.env.TRPC_CORS_ORIGINS ?? "")
@@ -23,13 +23,13 @@ const handler = async (req: Request) => {
         query: { disableRefresh: true },
       });
       return createTRPCContext({
-        bookmarks: bookmarkRepository,
+        bookmarks: userBookmarkRepository,
         folgenCatalog: {
           exists: folgeExists,
         },
         headers: req.headers,
-        listened: listenedRepository,
-        ratings: ratingRepository,
+        listened: userListenedRepository,
+        ratings: userRatingRepository,
         user: session?.user ?? null,
       });
     },

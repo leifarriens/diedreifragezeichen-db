@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
-import { ratingRepository } from "../repositories/rating/rating.repository";
+import { findAllFolgenCommunityRatings } from "../repositories/rating/community-rating.repository";
 import { profile } from "./cache";
 
 export async function getAllCommunityRatings() {
@@ -11,5 +11,5 @@ export async function getAllCommunityRatings() {
 
   cacheTag("community-ratings");
 
-  return ratingRepository.findAllFolgenCommunityRatings();
+  return findAllFolgenCommunityRatings();
 }

@@ -4,7 +4,7 @@ import type { LegacyFolge } from "./types";
 
 import { getMongoClient } from "./db";
 
-export async function getAllFolgen(
+export async function getAllLegacyFolgen(
   offset: number,
   limit: number,
   sort: string,

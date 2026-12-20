@@ -1,20 +1,20 @@
-import type { FolgeWithCommunityRating } from "@ddfdb/core";
+import type { Folge } from "@ddfdb/core";
 import type { ResolvingMetadata } from "next";
 
 import { ArchivApiError } from "@ddfdb/client/archiv";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  getFolgeById,
   getFolgeByLegacyId,
-  getFolgeWithCommunityRatingById,
 } from "@/server/queries/folgen";
 
 import FolgePage, { generateMetadata } from "./page";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/queries/folgen", () => ({
+  getFolgeById: vi.fn(),
   getFolgeByLegacyId: vi.fn(),
-  getFolgeWithCommunityRatingById: vi.fn(),
 }));
 vi.mock("@/server/archiv-api", () => ({
   archivApi: {},
@@ -31,13 +31,15 @@ vi.mock("@/features/ratings/components/folgen-user-rating", () => ({
 }));
 
 const getLegacyFolge = vi.mocked(getFolgeByLegacyId);
-const getFolge = vi.mocked(getFolgeWithCommunityRatingById);
+const getFolge = vi.mocked(getFolgeById);
 
-const folge: FolgeWithCommunityRating = {
+const folge: Folge = {
   artwork: null,
   authors: [],
   communityRating: null,
   cover: null,
+  coverAlt: null,
+  coverPlaceholder: null,
   description: "An episode description",
   id: 1,
   number: 1,

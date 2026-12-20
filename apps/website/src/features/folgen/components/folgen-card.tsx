@@ -1,4 +1,5 @@
-import type { FolgeListItemWithUserData } from "@ddfdb/client";
+import type { FolgeListItem } from "@ddfdb/client";
+import type { WithUserData } from "@ddfdb/core";
 import type { FolgeType } from "@ddfdb/core/search";
 
 import { formatDate } from "@ddfdb/core/utils";
@@ -16,7 +17,7 @@ import { FolgenCover, type FolgenCoverProps } from "./folgen-cover";
 
 export interface FolgenCardProps {
   coverLoading: FolgenCoverProps["loading"];
-  folge: FolgeListItemWithUserData;
+  folge: WithUserData<FolgeListItem>;
 }
 
 export const FolgenCard = memo(function FolgenGridItem({
@@ -30,6 +31,7 @@ export const FolgenCard = memo(function FolgenGridItem({
     artwork,
     communityRating,
     cover,
+    coverPlaceholder,
     hasListened,
     id,
     isBookmarked,
@@ -40,7 +42,7 @@ export const FolgenCard = memo(function FolgenGridItem({
 
   const href = `/folge/${id.toString()}`;
   const ariaLabel = `${getFolgeTypeLabel(folge.type)} ${title}`;
-  const backgroundImageUrl = artwork ?? cover;
+  const backgroundImageUrl = coverPlaceholder ?? artwork ?? cover;
 
   return (
     <HoverCard

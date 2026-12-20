@@ -6,13 +6,13 @@ import { beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import type { FolgenResponseV0 } from "./route";
 
-const { getAllFolgenWithCommunityRatings, search } = vi.hoisted(() => ({
-  getAllFolgenWithCommunityRatings: vi.fn().mockResolvedValue([]),
+const { getAllFolgen, search } = vi.hoisted(() => ({
+  getAllFolgen: vi.fn().mockResolvedValue([]),
   search: vi.fn().mockResolvedValue({ count: 0, results: [] }),
 }));
 
 vi.mock("@/server/queries/folgen", () => ({
-  getAllFolgenWithCommunityRatings,
+  getAllFolgen,
 }));
 vi.mock("@ddfdb/core/search", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@ddfdb/core/search")>()),
@@ -257,7 +257,7 @@ describe("GET /api/v0/folgen", () => {
     expect(await response.json()).toMatchObject({
       errors: { fieldErrors: { fields: [expect.any(String)] } },
     });
-    expect(getAllFolgenWithCommunityRatings).not.toHaveBeenCalled();
+    expect(getAllFolgen).not.toHaveBeenCalled();
     expect(search).not.toHaveBeenCalled();
   });
 
@@ -396,7 +396,7 @@ describe("GET /api/v0/folgen", () => {
       expect(await response.json()).toMatchObject({
         errors: { fieldErrors: { q: [expect.any(String)] } },
       });
-      expect(getAllFolgenWithCommunityRatings).not.toHaveBeenCalled();
+      expect(getAllFolgen).not.toHaveBeenCalled();
     },
   );
 
@@ -414,7 +414,7 @@ describe("GET /api/v0/folgen", () => {
     );
 
     expect(response.status).toBe(400);
-    expect(getAllFolgenWithCommunityRatings).not.toHaveBeenCalled();
+    expect(getAllFolgen).not.toHaveBeenCalled();
     expect(search).not.toHaveBeenCalled();
   });
 });

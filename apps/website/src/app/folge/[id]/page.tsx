@@ -11,10 +11,7 @@ import { cache } from "react";
 import { SITE_URL } from "@/app/constants";
 import { Folge } from "@/features/folgen-details/components/folge";
 import { archivApi } from "@/server/archiv-api";
-import {
-  getFolgeByLegacyId,
-  getFolgeWithCommunityRatingById,
-} from "@/server/queries/folgen";
+import { getFolgeById, getFolgeByLegacyId } from "@/server/queries/folgen";
 import { numericFolgeIdSchema } from "@/server/validators/folge-id";
 
 const getCachedPageData = cache(async (id: string) => {
@@ -38,7 +35,7 @@ const getCachedPageData = cache(async (id: string) => {
     permanentRedirect(`/folge/${normalizedId}`);
   }
 
-  const folge = await getFolgeWithCommunityRatingById(folgeId);
+  const folge = await getFolgeById(folgeId);
   if (folge === null) {
     notFound();
   }
