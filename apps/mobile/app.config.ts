@@ -62,6 +62,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "expo-font",
       "expo-image",
       "expo-router",
+      [
+        "expo-build-properties",
+        {
+          ios: {
+            // TODO: Remove this after Expo ships the fix: https://github.com/expo/expo/issues/55774
+            usePrecompiledModules: false,
+          },
+        },
+      ],
       "expo-secure-store",
       "expo-status-bar",
       "expo-web-browser",

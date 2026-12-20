@@ -31,6 +31,7 @@
     "better-auth": "^1.7.30",
     "expo": "~59.0.5",
     "expo-blur": "~59.0.1",
+    "expo-build-properties": "~59.0.2",
     "expo-constants": "~59.0.1",
     "expo-dev-client": "~59.0.2",
     "expo-device": "~59.0.0",

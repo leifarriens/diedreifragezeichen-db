@@ -65,7 +65,7 @@ export async function Folge({ folge }: { folge: Folge }) {
         <Wrapper className="max-w-7xl">
           <div className="grid justify-center md:mt-8 md:grid-cols-2 md:gap-x-12 md:px-8 lg:gap-x-16">
             <FolgenCover
-              alt={coverAlt ?? undefined} // TODO: get from props
+              alt={coverAlt ?? `Cover von ${title}`}
               className="max-w-md shadow-2xl md:max-w-full"
               coverUrl={cover}
               folgenTitle={title}
