@@ -56,7 +56,6 @@ export function FolgenList({
     <FlashList<ListItem>
       className="flex-1"
       contentContainerClassName="px-3 py-3"
-      contentInsetAdjustmentBehavior="automatic"
       data={folgen}
       key={viewMode}
       keyExtractor={archiveKeyExtractor}

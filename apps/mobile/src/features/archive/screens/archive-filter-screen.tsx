@@ -59,11 +59,7 @@ export function ArchiveFilterScreen() {
         }}
       />
 
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName="px-8"
-        contentInsetAdjustmentBehavior="automatic"
-      >
+      <ScrollView className="flex-1" contentContainerClassName="px-8">
         <View className="flex-1 gap-6">
           <YearRangePicker
             onChange={(yearRange) => {
